@@ -563,6 +563,18 @@ body{margin:0;background:#fff;color:var(--text-body)}
 @media (max-width:760px){.notes4{grid-template-columns:minmax(0,1fr)}.p-hero h1{font-size:38px}.bnd .cols span{font-size:24px}.bnd .r b{font-size:18px}.bnd .r span{font-size:15px}.dm .box{padding:28px 20px}.dm .fields{grid-template-columns:minmax(0,1fr)}.anat-hero .now{display:none}}
 @media (max-width:760px){.bnd .cols{grid-template-columns:1fr 1fr}.bnd .cols>span:nth-child(2){display:none}.bnd .cols .a{justify-content:flex-start}.bnd .r{grid-template-columns:minmax(0,1fr);gap:8px}.bnd .r .a{text-align:left}.bnd .r .m{justify-content:flex-start;order:-1}.bnd .r .m::before{display:none}}
 @media (prefers-reduced-motion:reduce){.anat-hero .lv{animation:none}}
+/* ---- Round 5: Courtney's 11/25 Atarim edits ---- */
+.anat-hero .now{color:var(--text-muted)}
+.p-what .head{margin-left:auto;margin-right:auto;text-align:center}
+.p-what .lede{margin-left:auto;margin-right:auto}
+.p-trust .head{text-align:center}
+.p-trust .head h2{max-width:none}
+@media (min-width:1081px){.p-trust .head h2{white-space:nowrap}}
+.bnd{margin:44px auto 0}
+.cat.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:40px}
+@media (max-width:760px){.cat.two{grid-template-columns:minmax(0,1fr)}}
+.p-life .head{margin-left:auto;margin-right:auto;text-align:center}
+.p-life .head p:not(.eyebrow){margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
@@ -622,6 +634,10 @@ body{margin:0;background:#fff;color:var(--text-body)}
         <div class="ctl2"><button type="button" id="vPlay" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pause</span></button><button type="button" id="vRestart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restart</button></div>
       </div>
       
+    </div>
+    <div class="cat two">
+      <a class="wk" href="../timecard-auditor/"><span class="t"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="pill prod">In production</span></span><h3>Timecard Auditor</h3><p>Audits every submitted timecard against contract terms, pay rules and shift policy before it reaches an approver.</p><span class="tlink">See the worker <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+      <a class="wk" href="../submission-evaluator/"><span class="t"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="pill prod">In production</span></span><h3>Submission Evaluator</h3><p>Screens every candidate submission against the requisition's requirements and surfaces findings for a consistent review.</p><span class="tlink">See the worker <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
     </div>
   </div>
 </section>
@@ -723,11 +739,11 @@ body{margin:0;background:#fff;color:var(--text-body)}
   <div class="wrap">
     <div class="head"><p class="eyebrow">Anywhere in your program</p><h2>Wherever the work is repetitive, a digital worker can take it</h2><p>Each worker is deployed on its own. Start where manual review costs your team the most.</p></div>
     <div class="life">
-      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><h3>Requisitions &amp; intake</h3><p>Requisition intake, rate checks, approval routing.</p></div>
-      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><h3>Sourcing &amp; submittals</h3><p>Submission screening, specialty match, rate compliance.</p></div>
-      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Onboarding &amp; credentialing</h3><p>Credential verification, document checks, privileging packets.</p></div>
-      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Time &amp; attendance</h3><p>Timecard audits, shift compliance, differential pay.</p></div>
-      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><h3>Billing &amp; payroll</h3><p>Supplier billing checks, payroll variances, dispute prep.</p></div>
+      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><h3>Requisitions &amp;<br>intake</h3><p>Requisition intake, rate checks, approval routing.</p></div>
+      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><h3>Sourcing &amp;<br>submittals</h3><p>Submission screening, specialty match, rate compliance.</p></div>
+      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Onboarding &amp;<br>credentialing</h3><p>Credential verification, document checks, privileging packets.</p></div>
+      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Time &amp;<br>attendance</h3><p>Timecard audits, shift compliance, differential pay.</p></div>
+      <div class="stg"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><h3>Billing &amp;<br>payroll</h3><p>Supplier billing checks, payroll variances, dispute prep.</p></div>
     </div>
   </div>
 </section>
@@ -865,7 +881,7 @@ body{margin:0;background:#fff;color:var(--text-body)}
   function loadVid(){
     if (loaded) return; loaded = true;
     f = document.createElement('iframe');
-    f.src = 'video/Digital%20Workers%20Overview.dc.html'; f.title = 'Trio Digital Workers overview video'; f.allow = 'autoplay; fullscreen';
+    f.src = 'video/overview.html'; f.title = 'Trio Digital Workers overview video'; f.allow = 'autoplay; fullscreen';
     frame.innerHTML = ''; frame.appendChild(f);
     f.addEventListener('load', function(){ var d = vdoc(); if (d) { var s = d.createElement('style'); s.textContent = 'button[aria-label^="Export"],button[title^="Export"]{display:none!important}[data-omelette-chrome]{display:none!important}'; d.head.appendChild(s); } });
     // Render her player at its native 1920x1080 and scale the whole thing to the frame, so the picture is always a true 16:9.
