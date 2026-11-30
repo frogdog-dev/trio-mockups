@@ -399,12 +399,12 @@ body{margin:0;background:#fff;color:var(--text-body)}
   var STAGES = [['all','All workers'],['intake','Requisitions & intake'],['source','Sourcing & submittals'],['onboard','Onboarding & credentialing'],['work','Time & attendance'],['pay','Billing & payroll']];
   var STATUS = {production:'In production', development:'In development'};
   var WORKERS = [
-    {id:'timecard-auditor', name:'Timecard Auditor', stages:['work','pay'], status:'production', href:'../timecard-auditor/', shot:'img/timecard-auditor.webp', shotAlt:'Timecard Auditor in Trio VMS: a timecard review with pay details, policy checks and key findings', shotW:1600, shotH:975,
+    {id:'timecard-auditor', name:'Timecard Auditor', stages:['work','pay'], status:'production', href:'../timecard-auditor/', shot:'img/timecard-auditor.webp?v=r6', shotAlt:'Timecard Auditor in Trio VMS: a timecard review with pay details, policy checks and key findings', shotW:1640, shotH:1000,
      icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
      job:'Audits every submitted timecard against contract terms, pay rules and shift policy before it reaches an approver.',
      checks:['Hours vs. schedule','Rate vs. contract','Overtime & differentials','Breaks','Duplicate shifts'],
      escalates:'variances to the named approver, with the rule and the reason attached.', proof:'Full review in minutes, not days', kw:'timesheet hours shift overtime payroll pay billing differential'},
-    {id:'submission-evaluator', name:'Submission Evaluator', stages:['source'], status:'production', href:'../submission-evaluator/', shot:'img/submission-evaluator-wide.webp', shotAlt:'Submission Evaluator in Trio VMS: a submission quality score with summary, pros and cons', shotW:1600, shotH:583,
+    {id:'submission-evaluator', name:'Submission Evaluator', stages:['source'], status:'production', href:'../submission-evaluator/', shot:'img/submission-evaluator-wide.webp?v=r6', shotAlt:'Submission Evaluator in Trio VMS: a submission quality score with summary, pros and cons', shotW:1640, shotH:598,
      icon:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/>',
      job:'Screens every candidate submission against the requisition’s requirements and surfaces findings for a consistent review.',
      checks:['Licensure','Certifications','Experience','Availability','Rate compliance'],
@@ -456,7 +456,7 @@ body{margin:0;background:#fff;color:var(--text-body)}
     var stages = w.stages.map(function(s){ return stageName[s]; }).join(' · ');
     var hit = state.checks;
     return '<article class="wk" data-id="' + w.id + '">' +
-      '<div class="id"><div class="meta"><span class="stg">' + esc(stages) + '</span><span class="pill ' + (w.status === 'production' ? 'prod' : 'dev') + '">' + STATUS[w.status] + '</span></div>' +
+      '<div class="id"><div class="meta"><span class="stg">' + esc(stages) + '</span></div>' +
       '<div class="hd"><span class="hx" aria-hidden="true"><svg viewBox="0 0 24 24">' + w.icon + '</svg></span><h3>' + esc(w.name) + '</h3></div>' +
       '<p class="job">' + esc(w.job) + '</p>' +
       '<p class="proof">' + check + esc(w.proof) + '</p>' +
