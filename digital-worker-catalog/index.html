@@ -278,6 +278,12 @@ body{margin:0;background:#fff;color:var(--text-body)}
 .wk .slot span{font-size:13px;line-height:1.5;max-width:260px}
 .wk .run.shot.has-img{padding:12px;background:#fff}
 .wk .run.shot.has-img img{display:block;width:100%;height:auto}
+/* ---- Round 5: Courtney's 11/25 Atarim edits ---- */
+/* 228: every worker card the same height. Screenshots sit centered in a box of one shape. */
+@media (min-width:1081px){
+ .wk .run.shot.has-img{aspect-ratio:1600/975;align-items:center;justify-content:center}
+ .wk .run.shot.has-img img{height:100%;object-fit:contain}
+}
 </style>
 </head>
 <body>
@@ -393,7 +399,7 @@ body{margin:0;background:#fff;color:var(--text-body)}
      job:'Audits every submitted timecard against contract terms, pay rules and shift policy before it reaches an approver.',
      checks:['Hours vs. schedule','Rate vs. contract','Overtime & differentials','Breaks','Duplicate shifts'],
      escalates:'variances to the named approver, with the rule and the reason attached.', proof:'Full review in minutes, not days', kw:'timesheet hours shift overtime payroll pay billing differential'},
-    {id:'submission-evaluator', name:'Submission Evaluator', stages:['source'], status:'production', href:'../submission-evaluator/', shot:'img/submission-evaluator.webp', shotAlt:'Submission Evaluator in Trio VMS: a submission quality score with summary, pros and cons', shotW:1200, shotH:1019,
+    {id:'submission-evaluator', name:'Submission Evaluator', stages:['source'], status:'production', href:'../submission-evaluator/', shot:'img/submission-evaluator-wide.webp', shotAlt:'Submission Evaluator in Trio VMS: a submission quality score with summary, pros and cons', shotW:1600, shotH:583,
      icon:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/>',
      job:'Screens every candidate submission against the requisition’s requirements and surfaces findings for a consistent review.',
      checks:['Licensure','Certifications','Experience','Availability','Rate compliance'],
