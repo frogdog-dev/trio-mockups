@@ -205,7 +205,7 @@ body{margin:0;background:#fff;color:var(--text-body)}
 .p-vid .top p:not(.eyebrow){color:#fff;font-size:17px;line-height:1.65;margin:0}
 .p-vid .stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;margin-top:40px;align-items:start}
 .p-vid .frame{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#1b232a;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 80px rgba(0,0,0,.45)}
-.p-vid .frame video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;background:#1b232a}
+.p-vid .frame .dw-ov{pointer-events:none}
 .p-vid .frame .poster{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
 .p-vid .ctl2{display:none;gap:10px;margin-top:14px}
 @media(max-width:760px){.p-vid .ctl2{display:flex}}
@@ -814,6 +814,7 @@ body{margin:0;background:#fff;color:var(--text-body)}
 
 
 <script>
+var OV_SRC = 'overview/dw-overview.js';
 (function(){
   var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function(id){ return document.getElementById(id); };
@@ -867,23 +868,21 @@ body{margin:0;background:#fff;color:var(--text-body)}
   anim.addEventListener('mouseenter', function(){ aStop(); }); anim.addEventListener('mouseleave', function(){ if (aIn) aStart(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ es.forEach(function(en){ aIn = en.isIntersecting; aIn ? aLater(aStart, 900) : aStop(); }); }, {threshold:.35}).observe(anim);
 
-  // ---- Video: Courtney's overview animation, rendered to MP4 (1920x1080, 57s, no audio) ----
-  var frame = $('vidFrame'), v = null;
+  // ---- Overview animation: Courtney's animation, running as code (overview/dw-overview.js) ----
+  var frame = $('vidFrame'), ov = null, ovQueue = [];
   function loadVid(){
-    if (v) return;
-    v = document.createElement('video');
-    v.src = 'video/digital-workers-overview.mp4';
-    v.poster = 'video/digital-workers-overview-poster.jpg';
-    v.muted = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('aria-label', 'Trio Digital Workers overview video');
-    frame.innerHTML = ''; frame.appendChild(v);
-    v.addEventListener('play', function(){ setPP($('vPlay'), false); });
-    v.addEventListener('pause', function(){ setPP($('vPlay'), true); });
-    if (rm) setPP($('vPlay'), true);
-    else v.play().catch(function(){ setPP($('vPlay'), true); });
+    if (ov || frame.dataset.loading) return; frame.dataset.loading = '1';
+    var s = document.createElement('script');
+    s.src = OV_SRC; s.async = true;
+    s.onload = function(){
+      ov = window.TrioDWOverview.mount(frame, { autoplay: !rm, onState: function(st){ setPP($('vPlay'), !st.playing); } });
+      ovQueue.forEach(function(fn){ fn(); }); ovQueue = [];
+    };
+    document.head.appendChild(s);
   }
-  $('vPlay').addEventListener('click', function(){ loadVid(); if (v.paused || v.ended) { if (v.ended) v.currentTime = 0; v.play(); } else v.pause(); });
-  $('vRestart').addEventListener('click', function(){ loadVid(); v.currentTime = 0; v.play(); });
+  function withOv(fn){ if (ov) fn(); else { ovQueue.push(fn); loadVid(); } }
+  $('vPlay').addEventListener('click', function(){ withOv(function(){ ov.toggle(); }); });
+  $('vRestart').addEventListener('click', function(){ withOv(function(){ ov.restart(); }); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function(es, o){ if (es.some(function(x){ return x.isIntersecting; })) { loadVid(); o.disconnect(); } }, {threshold:.35}).observe(frame); else loadVid();
 
   // ---- Control tabs ----

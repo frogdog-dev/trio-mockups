@@ -8,7 +8,7 @@ This folder holds the page and everything it loads:
 - `index.html`: the whole page, plain HTML with one `<style>` block and one script.
 - `ds/`: the Trio design tokens (same files the Submission Evaluator and Workforce Is Yours pages use).
 - `img/`: the Governed for Trust photo and the logos.
-- `video/`: Courtney's overview animation as an MP4, plus a poster frame.
+- `overview/`: Courtney's overview animation as code (see 3).
 
 ## 1. Template
 
@@ -23,7 +23,7 @@ This folder holds the page and everything it loads:
 |---|---|---|---|
 | 1 | Hero | `.p-hero` | Breadcrumb Platform / Digital Workers. "Browse the Catalog" button. Right side is the animated "anatomy" card (script, see 4). |
 | 2 | Statement | `.p-state` | One line of copy. |
-| 3 | See it work | `.p-vid` | Overview video (see 3) and the two worker cards. |
+| 3 | See it work | `.p-vid` | Overview animation (see 3) and the two worker cards. |
 | 4 | Not a chatbot | `.p-what` | Annotated anatomy. |
 | 5 | Your team stays in control | `.p-ctl` | Tabs (script, see 4). |
 | 6 | Boundaries by design | `.p-trust` | Always / Never lists on the darker blue. |
@@ -33,20 +33,35 @@ This folder holds the page and everything it loads:
 
 Make the two worker cards in section 3 a repeater (name, icon, one-line job, link), so Courtney can add workers.
 
-## 3. Overview video
+## 3. Overview animation
 
-Courtney built the video as a live animation in Claude Design. It needed React and Babel loaded in the browser, which won't work well in HubSpot, so it has been rendered to a plain video file:
-- `video/digital-workers-overview.mp4`: 1920x1080, 30 fps, 57 seconds, H.264, no sound.
-- `video/digital-workers-overview-poster.jpg`: poster frame.
+Courtney's overview animation runs as code, not as a video file. It's HTML and inline SVG drawn by script, so it stays sharp at any size. The logos inside it are SVG.
 
-Upload both to the File Manager. The page plays the video muted the first time it scrolls into view, with our own Play/Pause and Restart buttons underneath. It doesn't autoplay for visitors who have reduced motion turned on. The script is in the "Video" block at the bottom of `index.html` and can be used as is. Just swap in the two File Manager URLs.
+- `overview/dw-overview.js`: everything in one file, about 370 KB (React, the animation, the icons and logos). It doesn't load anything from outside.
+- `overview/src/`: the source, if anything needs to change.
+
+**Hook it up:**
+1. Upload `overview/dw-overview.js` to the theme (e.g. `js/dw-overview.js`).
+2. Set `OV_SRC` at the top of the page script to its URL: `{{ get_asset_url('../../js/dw-overview.js') }}`.
+3. Leave the rest of the "Overview animation" block as is. It loads the file only when the section scrolls into view.
+
+**How it behaves:**
+- Plays once, 57 seconds, when it first scrolls into view.
+- Our Play/Pause and Restart buttons under the frame control it.
+- With reduced motion turned on, it doesn't autoplay. It shows a still frame until Play is pressed.
+- It scales to the width of `.p-vid .frame` (16:9).
+- The page needs Open Sans (from `ds/tokens/fonts.css`), because the animation uses it too.
+
+**API, if you need it:** `TrioDWOverview.mount(el, { autoplay, onState })` returns `{ play, pause, toggle, restart, seek(seconds), destroy }`. `onState` gets `{ playing, time, ended }`.
+
+**To change it:** edit `overview/src/scenes.jsx` (the scenes) or `scenes-data.js` (section timings), then run `npm install` and `npm run build` in `overview/src/`. That rewrites `overview/dw-overview.js`.
 
 ## 4. Scripts
 
-Everything is in the one `<script>` at the bottom. Nothing loads from outside.
+Everything is in the one `<script>` at the bottom.
 - **Hero anatomy card:** runs six sample timecards and submissions through the card, clearing or escalating each, for two rounds while it's on screen. Pauses on hover and has its own pause button. Respects reduced motion. The sample items are in the `AITEMS` array.
 - **Control tabs:** an accessible tab list (arrow keys, Home and End).
-- **Video:** see 3.
+- **Overview animation:** see 3.
 - **Demo pop-up:** see 5.
 
 ## 5. Request a Demo pop-up
