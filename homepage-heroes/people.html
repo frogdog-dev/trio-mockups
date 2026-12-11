@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#ffffff">
+  <title>Trio Workforce Solutions | From request to bedside</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #232d35;
+      --muted: #455560;
+      --blue: #0081BB;
+      --blue-ink: #0074A8;
+      --green: #79BB43;
+      --orange: #F58220;
+      --canvas: #f5f7f8;
+      --white: #ffffff;
+      --nav-height: 88px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--white); font-family: "Open Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    a { color: inherit; }
+    button, .button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+    .skip-link { position: fixed; top: 12px; left: 16px; z-index: 20; padding: 12px 20px; background: var(--white); transform: translateY(-160%); }
+    .skip-link:focus { transform: none; }
+    .site-header { position: relative; z-index: 5; height: var(--nav-height); padding: 0 clamp(28px, 4.2vw, 84px); display: flex; align-items: center; justify-content: space-between; gap: 32px; border-bottom: 1px solid rgb(69 85 96 / 9%); background: var(--white); }
+    .brand { width: 150px; height: 78px; display: flex; align-items: center; flex-shrink: 0; }
+    .brand img { display: block; width: 100%; height: auto; }
+    .nav-links { display: flex; align-items: center; gap: clamp(24px, 2.6vw, 48px); margin-left: auto; margin-right: 18px; }
+    .nav-links a { text-decoration: none; font-size: 15px; font-weight: 600; }
+    .nav-links a:hover { color: var(--blue-ink); }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 13px 24px; border: 1px solid transparent; border-radius: 5px; text-decoration: none; font-size: 15px; line-height: 1.45; font-weight: 600; text-align: center; }
+    .button-primary { color: var(--white); background: var(--blue-ink); box-shadow: 0 3px 9px rgb(0 116 168 / 9%); }
+    .button-primary:hover { background: var(--ink); }
+    .nav-cta { min-height: 44px; border-color: rgb(0 129 187 / 35%); background: var(--white); color: var(--blue-ink); font-size: 14px; padding: 11px 18px; }
+    .nav-cta:hover { background: var(--canvas); }
+    .hero { --journey-y: 64%; position: relative; isolation: isolate; height: calc(100svh - var(--nav-height)); min-height: 620px; overflow: clip; background: var(--white); }
+    .hero-copy { position: relative; z-index: 2; width: min(57vw, 800px); margin: 0 auto; padding-top: clamp(28px, 4.5svh, 60px); text-align: center; }
+    h1 { margin: 0; font-size: clamp(48px, 3.8vw, 60px); line-height: 1.15; font-weight: 600; letter-spacing: -2.1px; }
+    h1 span { display: block; }
+    .subhead { max-width: 630px; margin: 21px auto 0; font-size: 17px; line-height: 1.7; color: var(--muted); }
+    .hero-actions { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 24px; }
+    .text-link { font-size: 15px; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: rgb(69 85 96 / 35%); }
+    .text-link:hover { color: var(--blue-ink); text-decoration-color: var(--blue-ink); }
+    .portraits { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .portrait { position: absolute; top: 0; bottom: 0; width: 32%; overflow: hidden; }
+    .portrait-manager { left: 0; mask-image: linear-gradient(to right, white 45%, transparent 100%); -webkit-mask-image: linear-gradient(to right, white 45%, transparent 100%); }
+    .portrait-clinician { right: 0; mask-image: linear-gradient(to left, white 46%, transparent 100%); -webkit-mask-image: linear-gradient(to left, white 46%, transparent 100%); }
+    .portrait-vertical-mask { position: absolute; inset: 0; mask-image: linear-gradient(to bottom, transparent, white 10%, white 64%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent, white 10%, white 64%, transparent 100%); }
+    .portrait img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .portrait-manager img { object-position: 37% 24%; transform-origin: 36% 27%; }
+    .portrait-clinician img { object-position: 73% 24%; transform-origin: 72% 27%; }
+    .manager-presence { position: absolute; inset: 0; opacity: 1; }
+    .manager-presence::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 34% 34%, rgb(255 185 104 / 18%), rgb(245 130 32 / 6%) 42%, transparent 72%); mix-blend-mode: soft-light; opacity: 0; }
+    .manager-presence.is-requesting::after { opacity: 1; }
+    .clinician-presence { position: absolute; inset: 0; }
+    .clinician-presence img { position: absolute; inset: 0; }
+    #physician-photo { opacity: 0; }
+    .journey { position: absolute; left: 50%; top: var(--journey-y); width: 52%; height: 4px; transform: translate(-50%, -50%); z-index: 3; }
+    .rail, .rail-progress, .rail-covered { position: absolute; inset: 0; border-radius: 3px; }
+    .rail { background: rgb(69 85 96 / 18%); }
+    .rail-progress { width: 0; background: var(--blue); }
+    .rail-covered { width: 0; background: var(--green); }
+    .milestone { position: absolute; top: 50%; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgb(69 85 96 / 28%); background: var(--white); }
+    .milestone.is-active { width: 22px; height: 22px; box-shadow: 0 0 0 6px rgb(0 129 187 / 8%), 0 0 20px rgb(0 129 187 / 14%); }
+    .milestone[data-step="request"].is-active { box-shadow: 0 0 0 6px rgb(245 130 32 / 10%), 0 0 22px rgb(245 130 32 / 18%); }
+    .milestone[data-step="fill"].is-active { box-shadow: 0 0 0 6px rgb(121 187 67 / 9%), 0 0 20px rgb(121 187 67 / 15%); }
+    .milestone-label { position: absolute; top: calc(50% + 24px); left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 13px; line-height: 1.45; font-weight: 400; white-space: nowrap; opacity: 1; padding: 2px 5px; border-radius: 4px; background: rgb(255 255 255 / 90%); }
+    .milestone.is-active .milestone-label { color: var(--ink); font-weight: 600; opacity: 1; }
+    .hub-ring { position: absolute; inset: -4px; border: 2px solid var(--blue); border-radius: 50%; opacity: 0; pointer-events: none; }
+    .traveler { position: absolute; left: 100%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; color: var(--green); background: var(--green); border-radius: 50%; box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 12%, transparent), 0 0 17px 3px color-mix(in srgb, currentColor 28%, transparent); z-index: 3; opacity: 0; }
+    .traveler::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--white); box-shadow: 0 0 5px 1px rgb(255 255 255 / 75%); }
+    .hub { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; background: var(--white); border: 1px solid rgb(69 85 96 / 7%); box-shadow: 0 5px 28px rgb(35 45 53 / 9%), 0 0 0 8px rgb(255 255 255 / 65%); z-index: 2; }
+    .hub img { display: block; width: 56px; height: 56px; }
+    .hub.is-managing { box-shadow: 0 5px 28px rgb(35 45 53 / 9%), 0 0 0 8px rgb(121 187 67 / 8%), 0 0 30px rgb(121 187 67 / 18%); }
+    .return-arc { position: absolute; left: 0; bottom: 2px; width: 100%; height: 80px; overflow: visible; pointer-events: none; opacity: 0; }
+    .return-arc path { fill: none; stroke: var(--green); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .duration { position: absolute; bottom: 26px; left: calc(37% + 14px); transform: translateX(-100%); margin: 0; padding: 5px 10px; border: 1px solid rgb(0 129 187 / 15%); border-radius: 4px; background: var(--white); color: var(--muted); white-space: nowrap; font-size: 12px; font-weight: 600; visibility: hidden; }
+    .beat-area { position: absolute; top: calc(var(--journey-y) + 80px); left: 50%; transform: translateX(-50%); width: min(760px, 60%); height: 74px; display: flex; align-items: flex-start; justify-content: center; text-align: center; z-index: 4; }
+    .beat-text { margin: 0; font-size: 24px; line-height: 1.5; font-weight: 400; text-wrap: balance; }
+    .story-controls { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 21px; white-space: nowrap; z-index: 4; }
+    .track-toggle { display: flex; padding: 4px; border: 1px solid rgb(69 85 96 / 13%); border-radius: 7px; background: rgb(245 247 248 / 92%); }
+    .track-toggle button { min-height: 39px; padding: 8px 15px; border: 0; border-radius: 4px; font-size: 14px; font-weight: 400; color: var(--muted); background: transparent; }
+    .track-toggle button[aria-pressed="true"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 5px rgb(35 45 53 / 8%); font-weight: 600; }
+    .track-toggle button:hover { color: var(--blue-ink); }
+    .track-toggle button:focus-visible { outline-offset: 2px; }
+    .playback-controls { display: flex; align-items: center; gap: 4px; }
+    .quiet-button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--muted); min-height: 44px; padding: 10px 9px; font-size: 14px; }
+    .quiet-button:hover:not(:disabled) { color: var(--blue-ink); }
+    .quiet-button:disabled { opacity: .45; }
+    .quiet-button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .pause-icon { display: block; }
+    .resume-icon { display: none; }
+    .quiet-button[aria-pressed="true"] .pause-icon { display: none; }
+    .quiet-button[aria-pressed="true"] .resume-icon { display: block; }
+    .homepage-placeholder { min-height: 200px; display: grid; place-items: center; padding: 40px 20px; background: var(--canvas); color: var(--muted); font-size: 16px; border-top: 1px solid rgb(69 85 96 / 6%); }
+    .concept-note { margin: 0; padding: 14px clamp(28px, 4.2vw, 84px) 16px; background: var(--white); border-top: 1px solid rgb(69 85 96 / 9%); color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+    .concept-note a { color: var(--blue-ink); font-weight: 600; text-underline-offset: 3px; margin-right: 10px; }
+    .concept-note a:hover { color: var(--ink); }
+    @media (min-width: 1600px) {
+      .hero-copy { padding-top: 65px; }
+      .subhead { font-size: 18px; max-width: 680px; margin-top: 25px; }
+      .hero-actions { margin-top: 30px; }
+      .portrait-vertical-mask { mask-image: linear-gradient(to bottom, transparent, white 9%, white 66%, transparent 100%); }
+      .story-controls { bottom: 47px; }
+    }
+    @media (min-width: 761px) and (max-height: 760px) {
+      :root { --nav-height: 80px; }
+      .hero { --journey-y: 62%; }
+      .hero-copy { padding-top: 23px; }
+      h1 { font-size: 48px; }
+      .subhead { margin-top: 17px; line-height: 1.65; }
+      .hero-actions { margin-top: 20px; }
+      .beat-area { top: calc(var(--journey-y) + 68px); }
+      .story-controls { bottom: 22px; }
+    }
+    @media (min-width: 761px) and (max-width: 1100px) {
+      .site-header { gap: 20px; padding-inline: 24px; }
+      .brand { width: 130px; }
+      .nav-links { gap: 20px; margin-right: 0; }
+      .nav-cta { padding-inline: 12px; font-size: 13px; }
+      .hero-copy { width: 68%; }
+      h1 { font-size: 48px; }
+      .subhead { max-width: 550px; font-size: 16px; }
+      .portrait { width: 30%; }
+      .portrait-manager img { object-position: 43% 0; }
+      .portrait-clinician img { object-position: 72% 0; }
+      .portrait-vertical-mask { top: 80px; }
+      .milestone-label { white-space: normal; width: 126px; }
+      .beat-area { width: 66%; }
+    }
+    @media (max-width: 760px) {
+      :root { --nav-height: 122px; }
+      .site-header { height: auto; min-height: var(--nav-height); display: grid; grid-template-columns: 99px 1fr; gap: 0 12px; padding: 8px 20px 0; }
+      .brand { width: 99px; height: 56px; }
+      .nav-cta { justify-self: end; width: 218px; max-width: 100%; padding: 10px; font-size: 12px; min-height: 40px; }
+      .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 10px; width: 100%; margin: 0; padding: 12px 0 16px; }
+      .nav-links a { font-size: 14px; }
+      .hero { height: auto; min-height: 620px; padding-bottom: 26px; display: flex; flex-direction: column; overflow: clip; }
+      .hero-copy { width: 100%; padding: 34px 22px 0; }
+      h1 { font-size: 48px; line-height: 1.13; letter-spacing: -1.8px; }
+      h1 span { display: inline; }
+      .subhead { max-width: 520px; margin-top: 23px; font-size: 16px; line-height: 1.75; }
+      .hero-actions { flex-direction: column; gap: 19px; margin-top: 25px; }
+      .hero-actions .button { min-height: 50px; }
+      .portraits { position: relative; inset: auto; height: 325px; margin-top: 27px; flex: none; z-index: 0; }
+      .portrait { width: 52%; }
+      .portrait-manager { mask-image: linear-gradient(to right, white 55%, transparent); -webkit-mask-image: linear-gradient(to right, white 55%, transparent); }
+      .portrait-clinician { mask-image: linear-gradient(to left, white 55%, transparent); -webkit-mask-image: linear-gradient(to left, white 55%, transparent); }
+      .portrait-vertical-mask { mask-image: linear-gradient(to bottom, transparent, white 12%, white 69%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, white 12%, white 69%, transparent); }
+      .portrait img { width: 115%; height: 118%; }
+      .portrait-manager img { object-position: 37% 0; }
+      .portrait-clinician img { position: absolute; right: 0; object-position: 73% 0; }
+      .journey { position: relative; left: auto; top: auto; bottom: auto; transform: none; width: calc(100% - 62px); margin: 16px auto 0; }
+      .hub { box-shadow: 0 4px 22px rgb(35 45 53 / 8%), 0 0 0 5px rgb(255 255 255 / 75%); }
+      .milestone-label { top: calc(50% + 40px); white-space: normal; width: 88px; line-height: 1.4; padding: 0; background: transparent; }
+      .duration { bottom: 56px; left: 69%; transform: translateX(-10%); font-size: 14px; padding: 4px 7px; }
+      .beat-area { position: relative; left: auto; top: auto; bottom: auto; transform: none; width: 100%; height: 160px; align-items: center; margin-top: 108px; padding: 8px 25px; }
+      .story-controls { position: relative; bottom: auto; left: auto; transform: none; flex-direction: column; gap: 6px; margin-top: 13px; }
+      .track-toggle button { padding-inline: 13px; font-size: 14px; }
+      .playback-controls { gap: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#hero">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#hero" aria-label="Trio Workforce Solutions home"><img src="./assets/trio-logo-primary.png" alt="Trio Workforce Solutions" width="1288" height="683"></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#homepage">Platform</a><a href="#homepage">Solutions</a><a href="#homepage">Resources</a><a href="#homepage">About us</a>
+    </nav>
+    <a class="button nav-cta" href="#homepage">Talk to a workforce advisor</a>
+  </header>
+  <main>
+    <section class="hero" id="hero" aria-labelledby="hero-title" data-track="nursing" data-beat="open" data-state="ready">
+      <div class="hero-copy">
+        <h1 id="hero-title"><span>From request to bedside,</span> <span>in plain sight.</span></h1>
+        <p class="subhead">Trio is healthcare’s workforce orchestration platform. Sourcing, credentialing, rates, approvals and reporting run as one system, managed by us, with you, or by your team.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#homepage">Talk to a workforce advisor</a>
+          <a class="text-link" href="#homepage">Explore the platform</a>
+        </div>
+      </div>
+      <div class="portraits">
+        <div class="portrait portrait-manager"><div class="portrait-vertical-mask"><div class="manager-presence"><img id="manager-photo" src="./assets/photo/manager.jpg" alt="A nurse manager in navy scrubs looks toward her colleague." width="1100" height="1650" fetchpriority="high"></div></div></div>
+        <div class="portrait portrait-clinician"><div class="portrait-vertical-mask"><div class="clinician-presence"><img id="clinician-photo" src="./assets/photo/nurse.jpg" alt="A nurse in blue scrubs arrives on the unit, carrying her bag." width="1100" height="1650" fetchpriority="high"><img id="physician-photo" src="./assets/photo/physician.jpg" alt="An OB/GYN physician in a white coat arrives with a travel bag." width="1100" height="1650" aria-hidden="true"></div></div></div>
+      </div>
+      <div class="journey" aria-label="The workforce journey">
+        <div class="rail" aria-hidden="true"></div>
+        <div class="rail-progress" aria-hidden="true"></div>
+        <div class="rail-covered" aria-hidden="true"></div>
+        <div class="milestone" data-step="request"><span class="milestone-label">Requested</span></div>
+        <div class="milestone" data-step="match"><span class="milestone-label">Matched</span></div>
+        <div class="milestone" data-step="credential"><span class="milestone-label">Credentialed</span></div>
+        <div class="milestone" data-step="rate"><span class="milestone-label">Rate checked</span></div>
+        <div class="milestone" data-step="approve"><span class="milestone-label">Approved</span></div>
+        <div class="milestone" data-step="fill"><span class="milestone-label">Filled</span></div>
+        <div class="traveler" aria-hidden="true"></div>
+        <svg class="return-arc" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true"><path d="M1000 140 Q500 -100 0 140" pathLength="1"/></svg>
+        <div class="hub"><span class="hub-ring" aria-hidden="true"></span><img src="./assets/trio-mark.png" alt="Trio" width="397" height="397"></div>
+        <p class="duration"></p>
+      </div>
+      <div class="beat-area"><p class="beat-text" id="beat-text" role="status" aria-live="off" aria-atomic="true"></p></div>
+      <div class="story-controls">
+        <div class="track-toggle" role="group" aria-label="Choose a workforce journey">
+          <button type="button" data-track="nursing" aria-pressed="true" aria-controls="beat-text" disabled>Nursing &amp; allied</button>
+          <button type="button" data-track="physicians" aria-pressed="false" aria-controls="beat-text" disabled>Physicians</button>
+        </div>
+        <div class="playback-controls">
+          <button class="quiet-button" id="replay" type="button" aria-label="Replay journey" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 5a5.5 5.5 0 1 1-1 5 M3 1.5V5h3.5"/></svg><span>Replay</span></button>
+          <button class="quiet-button" id="pause" type="button" aria-label="Pause journey" aria-pressed="false" disabled><svg class="pause-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg><svg class="resume-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="m5 3 7 5-7 5z"/></svg><span>Pause</span></button>
+        </div>
+      </div>
+    </section>
+    <p class="concept-note"><a href="./">All directions</a>Concept by Frogdog. Timelines are illustrative, based on Trio’s process, not a promised time-to-fill. Photos are AI-generated placeholders, not Trio staff or facilities.</p>
+    <section class="homepage-placeholder" id="homepage" aria-label="Homepage continuation">Rest of the homepage follows</section>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      // All time values are seconds. Within resolve, copy exits, copy enters,
+      // then the visual resolves: one moving focal point, never parallel tweens.
+      const STORYBOARD = [
+        { id: 'open', enter: 0.8, lineOut: 0.25, lineIn: 0.3 },
+        { id: 'request', position: 0, pulse: 0.25, signal: 0.3, resolve: 1.0, hold: 1.0,
+          line: { nursing: '4 West needs a night-shift RN.', physicians: 'Labor and delivery needs OB/GYN coverage.' } },
+        { id: 'match', position: 19, pulse: 0.25, signal: 0.3, resolve: 1.0, hold: 1.0,
+          line: { nursing: 'Trio matches candidates from your approved suppliers.', physicians: 'Trio matches candidates from physician coverage partners.' } },
+        { id: 'credential', position: 37, pulse: 0.4, signal: 0.4, resolve: 1.0,
+          hold: { nursing: 2.4, physicians: 4.4 },
+          tag: { nursing: '18 to 21 business days', physicians: '60 to 90 days, sometimes up to 120' },
+          line: 'Trio runs credentialing, start to finish.' },
+        { id: 'rate', position: 63, pulse: 0.25, signal: 0.3, resolve: 1.0, hold: 1.0,
+          line: 'The rate is checked against the market.' },
+        { id: 'approve', position: 81, pulse: 0.25, signal: 0.3, resolve: 1.0, hold: 1.0,
+          line: 'Approved against your rules.' },
+        { id: 'fill', position: 100, pulse: 0.4, signal: 0.4, resolve: 2.35, sweep: 0.5, reveal: 1.3, hold: 2.4,
+          line: { nursing: 'Shift filled.', physicians: 'Coverage filled.' } },
+        { id: 'after', resolve: 0.55, hold: 2.5,
+          line: { nursing: 'Trio keeps managing it: timecards, spend, performance.', physicians: 'Trio keeps managing it: travel, expenses, performance.' } },
+        { id: 'rest', hold: 1.5 },
+        { id: 'switch', enter: 0.6 }
+      ];
+      const hero = document.querySelector('.hero');
+      const text = document.querySelector('.beat-text');
+      const duration = document.querySelector('.duration');
+      const portraits = document.querySelector('.portraits');
+      const manager = document.querySelector('.manager-presence');
+      const photos = {
+        nursing: document.querySelector('#clinician-photo'),
+        physicians: document.querySelector('#physician-photo')
+      };
+      const hub = document.querySelector('.hub');
+      const ring = document.querySelector('.hub-ring');
+      const traveler = document.querySelector('.traveler');
+      const progress = document.querySelector('.rail-progress');
+      const covered = document.querySelector('.rail-covered');
+      const arc = document.querySelector('.return-arc');
+      const arcPath = document.querySelector('.return-arc path');
+      const milestones = [...document.querySelectorAll('.milestone')];
+      const options = [...document.querySelectorAll('.track-toggle button')];
+      const replay = document.querySelector('#replay');
+      const pause = document.querySelector('#pause');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const colors = { orange: '#F58220', blue: '#0081BB', green: '#79BB43', quiet: 'rgb(69 85 96 / 28%)' };
+      const steps = STORYBOARD.filter(row => row.position !== undefined);
+      const lineOut = STORYBOARD[0].lineOut;
+      const lineIn = STORYBOARD[0].lineIn;
+      const copyTime = lineOut + lineIn;
+      const clamp = value => Math.max(0, Math.min(1, value));
+      const fraction = (time, start, length) => clamp((time - start) / length);
+      const smooth = value => value * value * (3 - 2 * value);
+      const out = value => 1 - (1 - value) ** 3;
+      const forTrack = (value, name) => typeof value === 'object' ? value[name] : value;
+      const nextTrack = name => name === 'nursing' ? 'physicians' : 'nursing';
+      let track = 'nursing';
+      let elapsed = 0;
+      let paused = false;
+      let frame = null;
+      let previousTime = null;
+      let pageAway = false;
+      // After a visitor picks a track, play that track once and rest on its end state.
+      let picked = false;
+      let ended = false;
+
+      // Compile both passes from the same table; there are no timer chains to
+      // survive a toggle, Replay, Pause, tab hiding, or a back/forward restore.
+      function compile(name) {
+        let time = 0;
+        const phases = [];
+        STORYBOARD.forEach((row, rowIndex) => {
+          ['enter', 'pulse', 'signal', 'resolve', 'hold'].forEach(phase => {
+            if (row[phase] === undefined) return;
+            const length = forTrack(row[phase], name);
+            phases.push({ row, rowIndex, phase, start: time, end: time + length, length });
+            time += length;
+          });
+        });
+        return { phases, total: time };
+      }
+      const schedules = { nursing: compile('nursing'), physicians: compile('physicians') };
+      steps.forEach((row, i) => { milestones[i].style.left = `${row.position}%`; });
+
+      function showText(value, opacity) {
+        // A single text node makes two visible beat lines impossible.
+        if (text.textContent !== value) text.textContent = value;
+        text.style.opacity = String(opacity);
+      }
+
+      function render() {
+        const schedule = schedules[track];
+        const current = schedule.phases.find(phase => elapsed < phase.end) || schedule.phases.at(-1);
+        const { row, rowIndex, phase, length } = current;
+        const local = clamp((elapsed - current.start) / length) * length;
+        const ratio = clamp(local / length);
+        const isStep = row.position !== undefined;
+        const index = steps.indexOf(row);
+        const resolving = phase === 'resolve';
+        const holding = phase === 'hold';
+        const visualStarted = isStep && (holding || (resolving && local >= copyTime));
+        const finished = rowIndex > 6;
+        const switching = row.id === 'switch';
+        const staticMode = reduce.matches;
+        const active = finished ? 5 : isStep ? index - (visualStarted ? 0 : 1) : -1;
+        let motion = 'none';
+        let blue = active < 0 ? 0 : steps[active].position;
+        let green = finished ? 1 : 0;
+        let arrival = finished ? 1 : 0;
+        // The clinician is absent until credentialing starts, then a faint presence, then arrives at fill.
+        let ghost = finished || rowIndex > 3 ? 1 : 0;
+
+        hero.dataset.track = track;
+        hero.dataset.beat = row.id;
+        hero.dataset.phase = phase;
+        hero.dataset.state = staticMode ? 'static' : paused ? 'paused' : 'playing';
+        portraits.style.opacity = row.id === 'open' ? String(0.82 + 0.18 * smooth(ratio)) : '1';
+        if (row.id === 'open') motion = 'scene';
+        ring.style.opacity = '0';
+        traveler.style.opacity = '0';
+        arc.style.opacity = '0';
+        hub.classList.toggle('is-managing', row.id === 'after' && holding || row.id === 'rest' || staticMode);
+        manager.classList.toggle('is-requesting', active === 0);
+
+        // During dispatch the prior line remains still. Copy only changes after
+        // the signal arrives. Out and in occupy disjoint portions of resolve.
+        const previousLine = [...STORYBOARD.slice(0, rowIndex)].reverse().find(beat => beat.line);
+        if (resolving) {
+          if (local < lineOut) showText(previousLine ? forTrack(previousLine.line, track) : '', 1 - local / lineOut);
+          else showText(forTrack(row.line, track), fraction(local, lineOut, lineIn));
+          if (local < copyTime) motion = 'beat-text';
+        } else if (row.line && holding) {
+          showText(forTrack(row.line, track), 1);
+        } else {
+          showText(previousLine ? forTrack(previousLine.line, track) : '', 1);
+        }
+
+        ring.style.borderColor = colors.blue;
+        // The Request dot lights orange first and stays lit while its signal travels to Trio.
+        const requestCall = row.id === 'request' && (phase === 'pulse' || phase === 'signal');
+        if (requestCall && phase === 'pulse') {
+          // The unit raises its hand first; Trio has not acted yet.
+          motion = 'request-call';
+        } else if (phase === 'pulse') {
+          ring.style.opacity = String(Math.sin(Math.PI * ratio) * 0.85);
+          ring.style.transform = `scale(${1 + 0.36 * ratio})`;
+          motion = 'hub-ring';
+        } else if (phase === 'signal') {
+          // The unit asks Trio: the request travels from Request into the Trio mark.
+          // Every later beat is Trio dispatching outward to the next step.
+          const inbound = row.id === 'request';
+          const from = inbound ? 0 : 50, to = inbound ? 50 : row.position;
+          traveler.style.opacity = '1';
+          traveler.style.left = `${from + (to - from) * smooth(ratio)}%`;
+          traveler.style.color = inbound ? colors.orange : colors.blue;
+          traveler.style.backgroundColor = inbound ? colors.orange : colors.blue;
+          if (inbound && ratio > 0.7) {
+            const hit = (ratio - 0.7) / 0.3;
+            ring.style.opacity = String(Math.sin(Math.PI * hit) * 0.85);
+            ring.style.transform = `scale(${1 + 0.3 * hit})`;
+            ring.style.borderColor = colors.orange;
+          }
+          motion = 'signal';
+        }
+
+        if (visualStarted) {
+          const visual = holding ? 1 : smooth(fraction(local, copyTime, row.resolve - copyTime));
+          const from = index > 0 ? steps[index - 1].position : 0;
+          blue = from + (row.position - from) * visual;
+          if (resolving) motion = 'milestone';
+          if (row.id === 'credential') {
+            // The bar fills across the whole credential beat; the dot completes only when it arrives.
+            const wait = forTrack(row.hold, track);
+            const progressTime = holding ? (row.resolve - copyTime) + local : local - copyTime;
+            blue = from + (row.position - from) * clamp(progressTime / ((row.resolve - copyTime) + wait));
+            ghost = smooth(clamp(progressTime / (row.resolve - copyTime)));
+            motion = 'credential-progress';
+          }
+          if (row.id === 'fill') {
+            // Copy, then the green sweep (blue finishes its last leg in its first 0.25 s), then she arrives.
+            const sweep = holding ? 1 : fraction(local, copyTime, row.sweep);
+            blue = from + (row.position - from) * smooth(clamp(sweep / 0.5));
+            green = holding ? 1 : smooth(sweep);
+            arrival = holding ? 1 : out(fraction(local, copyTime + row.sweep, row.reveal));
+            if (resolving) motion = local < copyTime + row.sweep ? 'green-sweep' : 'clinician-reveal';
+          }
+        }
+        if (row.id === 'after' && holding || row.id === 'rest') {
+          arc.style.opacity = '0.42';
+          arcPath.style.strokeDashoffset = String(row.id === 'rest' ? 0 : 1 - ratio);
+          if (row.id === 'after') motion = 'managing-arc';
+        }
+
+        // Reset the line at the switch boundary; the only animation during
+        // this interval is the outgoing/incoming clinician crossfade.
+        if (switching) {
+          blue = 0;
+          green = 0;
+          showText('', 0);
+          motion = 'portrait-crossfade';
+        }
+        progress.style.width = `${blue}%`;
+        covered.style.width = `${green * 100}%`;
+        const credentialIndex = 2;
+        const credentialPending = row.id === 'credential' && visualStarted && blue < steps[credentialIndex].position - 0.01;
+        milestones.forEach((node, i) => {
+          const done = !switching && i <= active;
+          const isGreen = green > 0 && green * 100 >= steps[i].position;
+          const pending = credentialPending && i === credentialIndex && !isGreen;
+          const calling = requestCall && i === 0;
+          const color = isGreen ? colors.green : calling ? colors.orange : done ? i === 0 ? colors.orange : colors.blue : colors.quiet;
+          node.style.borderColor = color;
+          node.style.backgroundColor = (done || isGreen || calling) && !pending ? color : '#ffffff';
+          node.style.transform = calling && phase === 'pulse' ? `translate(-50%, -50%) scale(${1 + 0.35 * Math.sin(Math.PI * ratio)})` : '';
+          node.classList.toggle('is-active', !switching && (i === active || calling));
+          if (!switching && i === active) node.setAttribute('aria-current', 'step');
+          else node.removeAttribute('aria-current');
+        });
+        const credentialVisible = row.id === 'credential' && visualStarted || row.id === 'rate' && ['pulse', 'signal'].includes(phase);
+        duration.textContent = forTrack(steps[2].tag, track);
+        duration.style.visibility = credentialVisible ? 'visible' : 'hidden';
+        Object.entries(photos).forEach(([name, photo]) => {
+          const outgoing = name === track;
+          const reveal = outgoing ? arrival : 0;
+          const presence = outgoing ? Math.max(0.22 * ghost, reveal) : 0;
+          photo.style.opacity = String(switching ? outgoing ? 1 - ratio : 0 : presence);
+          photo.style.filter = `blur(${(1 - reveal) * 6}px) saturate(${0.16 + 0.84 * reveal})`;
+          photo.style.transform = `translateX(${40 * (1 - reveal)}px)`;
+          photo.setAttribute('aria-hidden', String(switching ? true : !(outgoing && presence > 0)));
+        });
+        if (staticMode) {
+          showText(forTrack(STORYBOARD.find(beat => beat.id === 'after').line, track), 1);
+          duration.style.visibility = 'hidden';
+          motion = 'none';
+        }
+        hero.dataset.animating = paused || staticMode ? 'none' : motion;
+      }
+
+      function updateControls() {
+        options.forEach(button => {
+          button.disabled = false;
+          button.setAttribute('aria-pressed', String(button.dataset.track === track));
+        });
+        replay.disabled = reduce.matches;
+        pause.disabled = reduce.matches || ended;
+        pause.setAttribute('aria-pressed', String(paused));
+        pause.setAttribute('aria-label', paused ? 'Resume journey' : 'Pause journey');
+        pause.querySelector('span').textContent = paused ? 'Resume' : 'Pause';
+      }
+
+      function tick(now) {
+        frame = null;
+        if (previousTime !== null) elapsed += (now - previousTime) / 1000;
+        previousTime = now;
+        if (picked) {
+          const end = schedules[track].phases.find(p => p.row.id === 'switch').start - 0.001;
+          if (elapsed >= end) {
+            elapsed = end;
+            ended = true;
+            render();
+            updateControls();
+            return;
+          }
+        }
+        while (elapsed >= schedules[track].total) {
+          elapsed -= schedules[track].total;
+          track = nextTrack(track);
+          updateControls();
+        }
+        render();
+        frame = requestAnimationFrame(tick);
+      }
+
+      function syncPlayback() {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        previousTime = null;
+        updateControls();
+        render();
+        if (!paused && !ended && !reduce.matches && !document.hidden && !pageAway) frame = requestAnimationFrame(tick);
+      }
+
+      function startJourney(name = track) {
+        track = name;
+        // An explicit toggle or Replay starts immediately, including while paused.
+        elapsed = reduce.matches ? schedules[track].phases.find(p => p.row.id === 'rest').start : 0;
+        paused = false;
+        ended = false;
+        syncPlayback();
+      }
+
+      // An explicit pick sticks: no more automatic switching, and it restarts even from a paused state.
+      options.forEach(button => button.addEventListener('click', () => { picked = true; startJourney(button.dataset.track); }));
+      replay.addEventListener('click', () => startJourney());
+      pause.addEventListener('click', () => { paused = !paused; syncPlayback(); });
+      document.addEventListener('visibilitychange', syncPlayback);
+      reduce.addEventListener('change', () => startJourney());
+      window.addEventListener('pagehide', () => { pageAway = true; syncPlayback(); });
+      window.addEventListener('pageshow', () => { pageAway = false; syncPlayback(); });
+      startJourney();
+    })();
+  </script>
+<script>
+/* announce beat lines only after the visitor picks a track */
+document.querySelectorAll('[data-track]').forEach(function(b){ if(b.tagName==='BUTTON') b.addEventListener('click',function(){ var l=document.querySelector('[aria-live]'); if(l) l.setAttribute('aria-live','polite'); }); });
+</script>
+</body>
+</html>

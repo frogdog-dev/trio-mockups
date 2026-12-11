@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Trio homepage concept: one shift, filled</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/s01-empty.webp">
+<script>
+  /* Motion is allowed: add the class before paint so start states never flash.
+     If GSAP never arrives, the class is removed and the static story shows. */
+  (function(){
+    var ok = window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(ok){ document.documentElement.classList.add('fd-motion');
+      window.__fdTimer = setTimeout(function(){ if(!window.gsap){ document.documentElement.classList.remove('fd-motion'); } }, 3500); }
+  })();
+</script>
+<style>
+:root{--blue-text:#0074A8;
+  --slate-950:#1a2229; --slate-900:#232d35; --slate-800:#2e3a44; --slate-600:#455560; --slate-400:#8a99a4; --slate-200:#d5dde2; --slate-50:#f5f7f8;
+  --blue:#0081BB; --green:#79BB43; --orange:#F58220; --white:#fff;
+  --serif:"Source Serif 4", Georgia, serif; --sans:"Open Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--sans);color:var(--slate-900);background:var(--white);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px;box-shadow:0 0 0 6px var(--blue)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:32px;padding:18px 40px;color:#fff;transition:background .3s,color .3s,box-shadow .3s}
+.nav .logo{height:48px;width:auto}
+.nav .logo.dark{display:none}
+.nav ul{display:flex;gap:10px;list-style:none;margin:0 0 0 auto;padding:0;font-size:14.5px;font-weight:600}
+.nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-decoration:none;opacity:.9}
+.nav ul a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:6px;font:600 15.5px/1 var(--sans);text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--blue-text);color:#fff}
+.btn-primary:hover{background:#006c9e}
+.btn-ghost{color:#fff;padding:0 6px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;transition:text-decoration-thickness .15s}
+.btn-ghost:hover,.skip:hover{text-decoration-thickness:3px}
+.btn{transition:background .15s}
+.nav:not(.solid)::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;background:linear-gradient(rgba(26,34,41,.94) 55%,rgba(26,34,41,0));pointer-events:none}
+.nav .btn{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;min-height:44px;padding:0 18px;font-size:14.5px}
+.nav.solid .btn{border-color:var(--blue-text);color:var(--blue-text)}
+.nav.solid{background:#fff;color:var(--slate-900);box-shadow:0 1px 0 var(--slate-200)}
+.nav.solid .logo.light{display:none}.nav.solid .logo.dark{display:block}
+.nav-toggle{display:none}
+@media (max-width:900px){.nav ul.is-open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin:0;padding:12px 20px 18px;background:#1a2229;gap:0}.nav.solid ul.is-open{background:#fff}}
+
+/* story base = static layout (no JS, reduced motion, GSAP failure) */
+.story{position:relative;background:var(--slate-950);color:#fff}
+.stage{position:relative;min-height:100vh;overflow:hidden}
+.frame{position:absolute;left:50%;top:50%;width:max(100vw, calc(100vh * 16 / 9));aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.frame>img,.frame .l4>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.corridor .l1,.corridor .l2,.corridor .l3{opacity:0}
+html.fd-motion .corridor .l2,html.fd-motion .corridor .l3,html.fd-motion .corridor .l4{transition:opacity .35s ease}
+.story[data-pic="2"] .l2,.story[data-pic="3"] .l3,.story[data-pic="4"] .l4{opacity:1!important}
+.corridor .l4{position:absolute;inset:0;opacity:1}
+.corridor .l4 .final-locums{display:none}
+/* signature: green rim light on a pixel-aligned Nano Banana 3 cutout of the nurse; only the glow shows */
+.frame .l4>img.rim{position:absolute;inset:auto;left:67.757%;top:41.307%;width:14.191%;height:44.314%;opacity:0;filter:drop-shadow(0 0 1px #b6f08a) drop-shadow(0 0 7px rgba(121,187,67,.7));mix-blend-mode:screen}
+.story[data-track="locums"] .rim{display:none}
+.corridor{z-index:3}.bridge{opacity:0;z-index:2;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 49.5% 50.6%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 62% at 49.5% 50.6%,#000 62%,transparent 100%)}.hospital{opacity:0;z-index:1}
+.litblock{position:absolute;z-index:1;opacity:0;background-image:url(img/s05-hospital.webp);background-repeat:no-repeat}
+.litblock.target{z-index:2}
+.scrim{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(26,34,41,.9) 0%,rgba(26,34,41,.66) 30%,rgba(26,34,41,.12) 58%,rgba(26,34,41,0) 72%),linear-gradient(0deg,rgba(26,34,41,.7),rgba(26,34,41,0) 42%),linear-gradient(180deg,rgba(26,34,41,.55),rgba(26,34,41,0) 22%)}
+.lockscrim{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(26,34,41,.94) 0%,rgba(26,34,41,.86) 42%,rgba(26,34,41,.2) 70%,rgba(26,34,41,0) 85%)}
+
+.topbar{position:absolute;top:88px;left:40px;right:40px;display:flex;align-items:center;gap:18px;z-index:6;font-size:14px}
+.seg{display:inline-flex;background:rgba(26,34,41,.55);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:0 14px;white-space:nowrap;min-height:44px;transition:background .15s;border-radius:6px;font-weight:600;color:var(--slate-200);display:inline-flex;align-items:center}
+.seg button:hover{background:rgba(255,255,255,.14)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--slate-900)}
+.seg button:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px var(--blue)}
+.skip .short{display:none}
+.skip{white-space:nowrap;margin-left:auto;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+.captions{position:absolute;left:40px;top:160px;width:min(620px,46vw);z-index:5}
+.cap h2{text-wrap:balance}.cap p{text-wrap:pretty}
+.eyebrow{font:600 14px/1.3 var(--sans);color:var(--slate-200);margin:0 0 12px}
+.cap h2{font:500 clamp(32px,3.4vw,52px)/1.07 var(--serif);letter-spacing:-.012em;margin:0 0 14px}
+.cap p{font-size:18px;line-height:1.55;color:var(--slate-200);margin:0;max-width:470px}
+.motion-only{display:none}
+
+/* time: the day count is the hero instrument */
+.clock{position:absolute;left:40px;bottom:44px;z-index:5;width:min(520px,44vw)}
+.clock .lbl{font:600 15px/1 var(--sans);color:var(--slate-200);display:flex;gap:10px;align-items:baseline}
+.clock .lbl small{font-size:13px;font-weight:400;color:var(--slate-200)}
+.num{font:400 clamp(110px,12.5vw,196px)/.82 var(--serif);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.03em;margin:6px 0 14px;color:#fff}
+.now{min-height:76px}
+html.fd-motion .now span{display:none}
+html.fd-motion .now{min-height:24px}
+.now b{display:block;font-size:15px;font-weight:700;color:#8fd0ef}
+.now span{display:block;font-size:16px;line-height:1.45;color:var(--slate-200);margin-top:2px}
+.rail{position:relative;height:18px;margin-top:16px}
+.rail:before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:rgba(255,255,255,.22)}
+.rail .fill{position:absolute;left:0;top:8px;height:2px;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.tick{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--slate-950);border:2px solid rgba(255,255,255,.5)}
+.tick.done{background:var(--blue);border-color:var(--blue)}
+.story.is-filled .rail .fill{background:var(--green)}.story.is-filled .tick.done{background:var(--green);border-color:var(--green)}
+.tick.active{background:var(--blue);border-color:#fff}
+.illus{font-size:13px;color:var(--slate-200);margin-top:10px}
+.static-steps{list-style:none;margin:0;padding:0;columns:2;column-gap:28px;font-size:14.5px}
+.static-steps li{break-inside:avoid;padding:6px 0 6px 22px;position:relative;color:var(--slate-200)}
+.static-steps li:before{content:"";position:absolute;left:0;top:11px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.static-steps b{color:#fff;display:block}
+
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;font-size:13px;font-weight:600;color:var(--slate-200);display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue i{width:1px;height:28px;background:linear-gradient(#fff,rgba(255,255,255,0))}
+
+.lockup{position:relative;z-index:7;padding:150px 40px 40px;max-width:820px}
+.lockup .h1{font:500 clamp(56px,7vw,112px)/.98 var(--serif);letter-spacing:-.025em;margin:0 0 24px;text-wrap:balance}
+.lockup p:not(.h1){font-size:19px;line-height:1.55;color:var(--slate-200);margin:0 0 30px;max-width:600px}
+.lockup .ctas{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+
+/* motion layout */
+html.fd-motion .story{height:760vh}
+html.fd-motion .stage{position:sticky;top:0;height:100vh;min-height:0}
+html.fd-motion .corridor .l1{opacity:1}
+html.fd-motion .corridor .l4{opacity:0}
+html.fd-motion .motion-only{display:block}
+html.fd-motion .topbar.motion-only,html.fd-motion .cue.motion-only{display:flex}
+html.fd-motion .static-only{display:none}
+html.fd-motion .cap{position:absolute;left:0;top:0;opacity:0;visibility:hidden}
+html.fd-motion #capA{opacity:1;visibility:visible}
+html.fd-motion .lockup{position:absolute;left:0;bottom:0;padding:0 40px 10vh;opacity:0;visibility:hidden}
+@media (max-width:900px){html:not(.fd-motion) #world{transform:translateX(calc(-0.2 * max(100vw, 100vh * 16 / 9)))}}
+html:not(.fd-motion) .stage{display:flex;flex-direction:column;justify-content:flex-end}
+html:not(.fd-motion) .lockup{order:1}
+html:not(.fd-motion) .clock{order:2;position:relative;left:auto;right:auto;bottom:auto;margin:0 40px 60px;width:auto;max-width:720px}
+html:not(.fd-motion) .clock .num,html:not(.fd-motion) .clock .now,html:not(.fd-motion) .clock .rail,html:not(.fd-motion) .clock .lbl{display:none}
+html:not(.fd-motion) .lockscrim{opacity:1}
+html:not(.fd-motion) .cue{display:none}
+html:not(.fd-motion) .topbar{display:flex;position:relative;top:auto;left:auto;right:auto;order:3;margin:0 40px 40px}
+html:not(.fd-motion) .skip{display:none}
+
+.story[data-track="locums"] .corridor .l2,.story[data-track="locums"] .corridor .l3{display:none}
+.story[data-track="locums"] .corridor .l4 .final-rn{display:none}
+.story[data-track="locums"] .corridor .l4 .final-locums{display:block}
+
+/* below the story */
+section.page{padding:110px 40px;max-width:1240px;margin:0 auto}
+.kicker-line{font:500 clamp(30px,3.4vw,46px)/1.12 var(--serif);letter-spacing:-.01em;margin:0 0 14px;max-width:900px}
+.lede{font-size:18px;line-height:1.6;color:var(--slate-600);max-width:640px;margin:0 0 40px}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--slate-200)}
+.seat{all:unset;cursor:pointer;padding:22px 20px 20px 0;border-bottom:3px solid transparent;font-weight:700;font-size:18px;color:var(--slate-600)}
+.seat small{display:block;font-weight:400;font-size:14px;margin-top:4px}
+.seat[aria-selected="true"]{color:var(--slate-900);border-bottom-color:var(--blue)}
+.seat:focus-visible{outline:3px solid var(--blue);box-shadow:none}
+.panel{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;padding:40px 0 10px}
+.panel blockquote{margin:0;font:400 26px/1.35 var(--serif);color:var(--slate-900)}
+.panel .proof{background:var(--slate-50);border-radius:10px;padding:24px}
+.panel .proof b{display:block;font-size:14px;color:var(--slate-600);font-weight:600;margin-bottom:8px}
+.panel .proof p{margin:0 0 16px;line-height:1.55}
+.panel .proof a{color:var(--blue-text);font-weight:600}
+.pending{color:var(--slate-600);font-size:12.5px;font-style:italic}
+.close{background:var(--slate-900);color:#fff}
+.close .inner{padding:96px 40px;max-width:1240px;margin:0 auto;display:flex;align-items:end;justify-content:space-between;gap:40px}
+.close h2{font:500 clamp(30px,3.4vw,46px)/1.1 var(--serif);margin:0;max-width:700px}
+footer{padding:28px 40px;font-size:13px;color:var(--slate-600);max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:20px}
+.concept-note{font-size:12.5px;color:var(--slate-600);max-width:560px}
+
+@media (max-height:760px) and (min-width:901px){ .num{font-size:clamp(90px,10vw,140px)} .captions{top:158px} .cap h2{font-size:clamp(30px,3vw,42px)} }
+@media (max-width:900px){
+  .nav{padding:14px 20px}.nav ul,.nav .btn{display:none}
+  .nav-toggle{display:inline-flex;margin-left:auto;background:none;border:1px solid currentColor;color:inherit;border-radius:6px;min-height:44px;padding:0 14px;font:600 14px var(--sans);align-items:center}
+  .topbar{left:20px;right:20px;top:74px}
+  .skip{font-size:13px}.skip .long{display:none}.skip .short{display:inline}
+  .seg button{padding:0 10px;font-size:13px}
+  .lockscrim{background:linear-gradient(180deg,rgba(26,34,41,.55) 0%,rgba(26,34,41,.92) 40%,rgba(26,34,41,.96) 100%)}
+  .captions{left:20px;right:20px;width:auto;top:136px}
+  .cap h2{font-size:29px}.cap p{font-size:16px}
+  .clock{left:20px;right:20px;width:auto;bottom:24px}
+  .num{font-size:96px}
+  .now span{font-size:15px}
+  .scrim{background:linear-gradient(180deg,rgba(26,34,41,.92) 0%,rgba(26,34,41,.82) 36%,rgba(26,34,41,.35) 52%,rgba(26,34,41,.9) 74%)}
+  .lockup{padding:130px 20px 40px}
+  html.fd-motion .lockup{padding:0 20px 9vh}
+  .lockup .ctas{flex-direction:column;align-items:flex-start}
+  html:not(.fd-motion) .clock{margin:0 20px 40px}
+  .static-steps{columns:1}
+  section.page{padding:80px 20px}
+  .seats{grid-template-columns:1fr 1fr}
+  .panel{grid-template-columns:1fr;gap:28px}
+  .close .inner{flex-direction:column;align-items:start;padding:72px 20px}
+  .cue{display:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="triomark" viewBox="0 0 100 105">
+    <path d="M50 14 69 25 69 47 50 58 31 47 31 25Z" fill="none" stroke="#8cc63f" stroke-width="6.5" stroke-linejoin="round"/>
+    <path d="M31 47 50 58 50 80 31 91 12 80 12 58Z" fill="none" stroke="#00a0d8" stroke-width="6.5" stroke-linejoin="round"/>
+    <path d="M69 47 88 58 88 80 69 91 50 80 50 58Z" fill="none" stroke="#f2642f" stroke-width="6.5" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <a href="#top" aria-label="Trio home"><img class="logo light" src="assets/trio-logo-white.png" alt="Trio"><img class="logo dark" src="assets/trio-logo-primary.png" alt="Trio"></a>
+  <ul id="navlist">
+    <li><a href="#after-story">Platform</a></li>
+    <li><a href="#after-story">Solutions</a></li>
+    <li><a href="#after-story">Resources</a></li>
+    <li><a href="#after-story">About us</a></li>
+  </ul>
+  <a class="btn btn-primary" href="#after-story">Talk to a workforce advisor</a>
+  <button class="nav-toggle" aria-expanded="false" aria-controls="navlist">Menu</button>
+</header>
+
+<main id="top">
+<h1 class="sr-only">Every open shift, orchestrated. Trio is healthcare's workforce orchestration platform.</h1>
+<section class="story fd-hero-tl" id="story" data-track="rn" aria-label="How Trio fills one open shift">
+  <div class="stage" id="stage">
+    <div id="world" aria-hidden="true" style="position:absolute;inset:0">
+    <div class="frame corridor" id="corridor" aria-hidden="true">
+      <img class="l1" src="img/s01-empty.webp" srcset="img/s01-empty-sm.webp 1200w, img/s01-empty.webp 2400w" sizes="100vw" alt="">
+      <img class="l2" src="img/s02-arriving.webp" srcset="img/s02-arriving-sm.webp 1200w, img/s02-arriving.webp 2400w" sizes="100vw" alt="" loading="lazy">
+      <img class="l3" src="img/s03-approaching.webp" srcset="img/s03-approaching-sm.webp 1200w, img/s03-approaching.webp 2400w" sizes="100vw" alt="" loading="lazy">
+      <div class="l4">
+        <img class="final-rn" src="img/s04-filled.webp" srcset="img/s04-filled-sm.webp 1200w, img/s04-filled.webp 2400w" sizes="100vw" alt="">
+        
+        <img class="final-locums" src="img/s08-locums-corridor.webp" srcset="img/s08-locums-corridor-sm.webp 1200w, img/s08-locums-corridor.webp 2400w" sizes="100vw" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="frame bridge" id="bridge" aria-hidden="true"><img src="img/s07-bridge.webp" srcset="img/s07-bridge-sm.webp 1200w, img/s07-bridge.webp 2400w" sizes="100vw" alt="" loading="lazy"></div>
+    <div class="frame hospital" id="hospital" aria-hidden="true">
+      <img src="img/s05-hospital-dark.webp" srcset="img/s05-hospital-dark-sm.webp 1200w, img/s05-hospital-dark.webp 2400w" sizes="100vw" alt="" loading="lazy">
+      <i class="litblock target" style="left:51%;top:45.5%;width:5%;height:4.5%;background-size:2000.000% 2222.222%;background-position:53.684% 47.644%"></i><i class="litblock " style="left:9.5%;top:48%;width:10.5%;height:7%;background-size:952.381% 1428.571%;background-position:10.615% 51.613%"></i><i class="litblock " style="left:56%;top:40.5%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:62.222% 43.784%"></i><i class="litblock " style="left:40%;top:55%;width:11%;height:7.5%;background-size:909.091% 1333.333%;background-position:44.944% 59.459%"></i><i class="litblock " style="left:86%;top:40.5%;width:6.5%;height:7.5%;background-size:1538.462% 1333.333%;background-position:91.979% 43.784%"></i><i class="litblock " style="left:76%;top:40.5%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:84.444% 43.784%"></i><i class="litblock " style="left:76%;top:55%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:84.444% 59.459%"></i><i class="litblock " style="left:56%;top:48%;width:10%;height:7%;background-size:1000.000% 1428.571%;background-position:62.222% 51.613%"></i><i class="litblock " style="left:9.5%;top:55%;width:10.5%;height:7.5%;background-size:952.381% 1333.333%;background-position:10.615% 59.459%"></i><i class="litblock " style="left:86%;top:55%;width:6.5%;height:7.5%;background-size:1538.462% 1333.333%;background-position:91.979% 59.459%"></i><i class="litblock " style="left:20%;top:55%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:22.222% 59.459%"></i><i class="litblock " style="left:51%;top:48%;width:5%;height:7%;background-size:2000.000% 1428.571%;background-position:53.684% 51.613%"></i><i class="litblock " style="left:66%;top:55%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:73.333% 59.459%"></i><i class="litblock " style="left:66%;top:48%;width:10%;height:7%;background-size:1000.000% 1428.571%;background-position:73.333% 51.613%"></i><i class="litblock " style="left:56%;top:55%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:62.222% 59.459%"></i><i class="litblock " style="left:9.5%;top:40.5%;width:10.5%;height:7.5%;background-size:952.381% 1333.333%;background-position:10.615% 43.784%"></i><i class="litblock " style="left:66%;top:40.5%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:73.333% 43.784%"></i><i class="litblock " style="left:76%;top:48%;width:10%;height:7%;background-size:1000.000% 1428.571%;background-position:84.444% 51.613%"></i><i class="litblock " style="left:51%;top:55%;width:5%;height:7.5%;background-size:2000.000% 1333.333%;background-position:53.684% 59.459%"></i><i class="litblock " style="left:30%;top:48%;width:10%;height:7%;background-size:1000.000% 1428.571%;background-position:33.333% 51.613%"></i><i class="litblock " style="left:40%;top:40.5%;width:11%;height:7.5%;background-size:909.091% 1333.333%;background-position:44.944% 43.784%"></i><i class="litblock " style="left:86%;top:48%;width:6.5%;height:7%;background-size:1538.462% 1428.571%;background-position:91.979% 51.613%"></i><i class="litblock " style="left:30%;top:40.5%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:33.333% 43.784%"></i><i class="litblock " style="left:20%;top:40.5%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:22.222% 43.784%"></i><i class="litblock " style="left:30%;top:55%;width:10%;height:7.5%;background-size:1000.000% 1333.333%;background-position:33.333% 59.459%"></i><i class="litblock " style="left:40%;top:48%;width:11%;height:7%;background-size:909.091% 1428.571%;background-position:44.944% 51.613%"></i><i class="litblock " style="left:51%;top:40.5%;width:5%;height:7.5%;background-size:2000.000% 1333.333%;background-position:53.684% 43.784%"></i><i class="litblock " style="left:20%;top:48%;width:10%;height:7%;background-size:1000.000% 1428.571%;background-position:22.222% 51.613%"></i>
+    </div>
+    </div>
+    <div class="scrim"></div>
+
+    <div class="lockscrim"></div>
+    <div class="topbar">
+      <div class="seg" role="group" aria-label="Follow one need">
+        <button type="button" data-track="rn" aria-pressed="true">Nursing &amp; allied</button>
+        <button type="button" data-track="locums" aria-pressed="false">Physicians</button>
+      </div>
+      <a class="skip" href="#after-story" id="skip"><span class="long">Skip the story</span><span class="short">Skip</span></a>
+    </div>
+
+    <div class="captions" aria-live="polite">
+      <div class="cap motion-only" id="capA"><p class="eyebrow">How Trio fills one open shift</p><h2 data-rn="4 West is one nurse short." data-locums="Labor and delivery is short an OB/GYN.">4 West is one nurse short.</h2>
+        <p>Follow one request through Trio, from the unit's ask to the first day on the floor.</p></div>
+      <div class="cap motion-only" id="capB"><h2 data-rn="The unit asks once." data-locums="The department asks once.">The unit asks once.</h2><p data-rn="Trio checks it against your rules, then approves it." data-locums="Trio validates the specialty, dates and coverage, then approves it.">Trio checks it against your rules, then approves it.</p></div>
+      <div class="cap motion-only" id="capC"><h2 data-rn="Every approved supplier sees it at the same moment." data-locums="Every approved partner sees it at the same moment.">Every approved supplier sees it at the same moment.</h2><p data-rn="Candidates come back ranked against the job. The unit interviews and makes the offer in Trio." data-locums="Rates are checked against the market. Each physician is name-cleared, so no one is presented twice.">Candidates come back ranked against the job. The unit interviews and makes the offer in Trio.</p></div>
+      <div class="cap motion-only" id="capD"><h2 data-html="1" data-rn="Credentialing takes 18&nbsp;to&nbsp;21 business&nbsp;days." data-locums="Physician credentialing takes 60&nbsp;to&nbsp;90&nbsp;days, sometimes up&nbsp;to&nbsp;120.">Credentialing takes 18&nbsp;to&nbsp;21 business&nbsp;days.</h2><p data-rn="Trio runs it: licenses, health records and background checks, verified before day one." data-locums="Trio runs it, and every requirement is verified before day one.">Trio runs it: licenses, health records and background checks, verified before day one.</p></div>
+      <div class="cap motion-only" id="capE"><h2 data-rn="The chair is filled." data-locums="The physician arrives.">The chair is filled.</h2><p data-rn="Trio keeps managing it: timecards, spend, performance." data-locums="Trio keeps managing it: travel, expenses, performance.">Trio keeps managing it: timecards, spend, performance.</p></div>
+      <div class="cap motion-only" id="capF"><h2>That was one request.<br>Trio runs every one&nbsp;of&nbsp;them.</h2><p>Every unit, every facility, every supplier, on one platform. Run by us, with you, or by your own team.</p></div>
+    </div>
+
+    <div class="clock" id="clock">
+      <div class="lbl motion-only">Day</div>
+      <div class="num motion-only" id="dayNum" aria-hidden="true">1</div>
+      <div class="now motion-only" id="now"><b></b><span></span></div>
+      <div class="rail motion-only" aria-hidden="true"><div class="fill" id="railFill"></div><div id="ticks"></div></div>
+      <p class="illus">Calendar days. Illustrative, based on Trio's process, not a promised time-to-fill.</p>
+      <ol class="static-steps static-only" id="staticSteps"></ol>
+    </div>
+
+    <div class="cue motion-only" id="cue" aria-hidden="true">Scroll<i></i></div>
+
+    <div class="lockup" id="lockup">
+      <p class="h1" aria-hidden="true">Every open shift, orchestrated.</p>
+      <p>Trio is healthcare's workforce orchestration platform. Sourcing, credentialing, rates, approvals and reporting run as one system, managed by us, with you, or by your team.</p>
+      <div class="ctas"><a class="btn btn-primary" href="#after-story">Talk to a workforce advisor</a><a class="btn btn-ghost" href="#after-story">Explore the platform</a></div>
+    </div>
+  </div>
+</section>
+
+<div id="after-story"></div>
+<section class="page" aria-labelledby="seats-h">
+  <h2 class="kicker-line" id="seats-h">The CFO sees the cost line. The CHRO sees the people. The COO sees the fill rate. Nobody sees the system.</h2>
+  <p class="lede">Pick your seat. We'll show you the problem the way you'd describe it, and where Trio fits.</p>
+  <div class="seats" role="tablist" aria-label="Your role">
+    <button class="seat" role="tab" aria-selected="true" aria-controls="p-fin" id="t-fin">Finance<small>CFO</small></button>
+    <button class="seat" role="tab" aria-selected="false" aria-controls="p-ops" id="t-ops" tabindex="-1">Operations<small>COO</small></button>
+    <button class="seat" role="tab" aria-selected="false" aria-controls="p-cli" id="t-cli" tabindex="-1">Clinical<small>CNO</small></button>
+    <button class="seat" role="tab" aria-selected="false" aria-controls="p-peo" id="t-peo" tabindex="-1">People<small>CHRO</small></button>
+  </div>
+  <div class="panel" role="tabpanel" id="p-fin" aria-labelledby="t-fin"><blockquote>"Contract labor is the line I can't forecast, and every facility pays a different rate for the same nurse."</blockquote><div class="proof"><b>Client proof</b><p>Placeholder for a Finance-seat case study from Trio marketing.</p><span class="pending">Pending marketing sign-off</span><p style="margin-top:14px"><a href="#after-story">See rate governance</a></p></div></div>
+  <div class="panel" role="tabpanel" id="p-ops" aria-labelledby="t-ops" hidden><blockquote>"I find out a unit is short when the manager calls me, not before."</blockquote><div class="proof"><b>Client proof</b><p>Placeholder for an Operations-seat case study.</p><span class="pending">Pending marketing sign-off</span><p style="margin-top:14px"><a href="#after-story">See fill and time-to-fill</a></p></div></div>
+  <div class="panel" role="tabpanel" id="p-cli" aria-labelledby="t-cli" hidden><blockquote>"I need to know every clinician on my floor is credentialed before day one, not after."</blockquote><div class="proof"><b>Client proof</b><p>Placeholder for a Clinical-seat case study.</p><span class="pending">Pending marketing sign-off</span><p style="margin-top:14px"><a href="#after-story">See credentialing</a></p></div></div>
+  <div class="panel" role="tabpanel" id="p-peo" aria-labelledby="t-peo" hidden><blockquote>"My float pool sits idle while we pay agency rates down the hall."</blockquote><div class="proof"><b>Client proof</b><p>Placeholder for a People-seat case study.</p><span class="pending">Pending marketing sign-off</span><p style="margin-top:14px"><a href="#after-story">See internal-first routing</a></p></div></div>
+</section>
+<section class="close"><div class="inner"><h2>Not sure which model fits? That's what the first conversation is for.</h2><a class="btn btn-primary" href="#after-story">Talk to a workforce advisor</a></div></section>
+</main>
+<footer><span>© Trio Workforce Solutions</span><span class="concept-note">Concept by Frogdog. Timelines are illustrative, based on Trio's process, not a promised time-to-fill. Photos are AI-generated placeholders, not Trio staff or facilities. The four quotes are drafts until Trio's customer experience brief arrives. <a href="../">All directions</a></span></footer>
+
+<script>
+/* The two tracks, from Courtney's process flow (Dec 7). Days are illustrative. */
+var TRACKS = {
+  rn: [
+    {t:"Need identified", day:1, d:"4 West asks for one RN for nights."},
+    {t:"Order reviewed", day:1, d:"Checked against your rules, then approved."},
+    {t:"Released to suppliers", day:1, d:"Sent to every approved supplier at once."},
+    {t:"Candidates ranked", day:3, d:"Each submitted RN ranked against the job."},
+    {t:"Interview and offer", day:5, d:"The unit interviews and offers in Trio."},
+    {t:"Credentialing", day:34, d:"18 to 21 business days. Licenses, health records and background checks, verified before day one."},
+    {t:"Clinician starts", day:35, d:"The RN starts on 4 West."}
+  ],
+  locums: [
+    {t:"Need identified", day:1, d:"L&D needs OB/GYN coverage."},
+    {t:"Order reviewed", day:1, d:"Specialty, dates and coverage validated."},
+    {t:"Released, rates checked", day:2, d:"Out to physician coverage partners, rates checked against the market.", lo:1},
+    {t:"Name clear", day:6, d:"No physician presented twice.", lo:1},
+    {t:"Interview and offer", day:12, d:"The department interviews and offers in Trio."},
+    {t:"Credentialing", day:85, d:"60 to 90 days, sometimes up to 120, every requirement verified before day one."},
+    {t:"Physician arrives", day:86, d:"Travel booked and tracked; expenses managed to the contract.", lo:1}
+  ]
+};
+/* scroll beats (0-100): when each step starts and finishes. Credentialing gets the longest stretch. */
+var STEP_AT=[10,15,20,25,30,35,54], DONE_AT=[15,20,25,30,35,54,60];
+var story=document.getElementById('story'), track='rn', l4=null;
+var nowB=document.querySelector('#now b'), nowS=document.querySelector('#now span'), dayEl=document.getElementById('dayNum');
+
+function build(){
+  l4=document.querySelector('.corridor .l4');
+  var data=TRACKS[track];
+  document.getElementById('ticks').innerHTML=data.map(function(s,i){return '<i class="tick'+(s.lo?' lo':'')+'" style="left:'+(i/(data.length-1)*100)+'%"></i>';}).join('');
+  document.getElementById('staticSteps').innerHTML=data.map(function(s){return '<li><b>'+s.t+(s.lo?' (physicians)':'')+'</b>'+s.d+'</li>';}).join('')+'';
+  document.querySelectorAll('[data-rn]').forEach(function(el){ var v=el.getAttribute('data-'+track); if(el.hasAttribute('data-html')) el.innerHTML=v; else el.textContent=v; });
+}
+build();
+
+/* toggle */
+document.querySelectorAll('.seg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    track=b.dataset.track; story.dataset.track=track;
+    document.querySelectorAll('.seg button').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+    build(); if(window.__fdSync) window.__fdSync();
+  });
+});
+
+/* persona tabs */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.seat'));
+  function sel(t){ tabs.forEach(function(x){ var on=x===t; x.setAttribute('aria-selected',on); x.tabIndex=on?0:-1; document.getElementById(x.getAttribute('aria-controls')).hidden=!on; }); }
+  tabs.forEach(function(t,i){ t.addEventListener('click',function(){sel(t)}); t.addEventListener('keydown',function(e){ var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(k){ var n=tabs[(i+k+tabs.length)%tabs.length]; sel(n); n.focus(); } }); });
+})();
+
+/* nav goes solid after the story */
+(function(){
+  var nav=document.getElementById('nav');
+  function on(){ nav.classList.toggle('solid', window.scrollY > story.offsetTop+story.offsetHeight-112); }
+  window.addEventListener('scroll',on,{passive:true}); on();
+})();
+/* phone menu */
+(function(){
+  var b=document.querySelector('.nav-toggle'), ul=document.getElementById('navlist');
+  function set(o){ b.setAttribute('aria-expanded',o?'true':'false'); ul.classList.toggle('is-open',o); }
+  b.addEventListener('click',function(){ set(b.getAttribute('aria-expanded')!=='true'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+  ul.addEventListener('click',function(e){ if(e.target.closest('a')) set(false); });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script defer>
+/* motion.js: the scroll story. Each tween's job:
+   - day numeral + rail: time is the protagonist; the honest wait is the story
+   - captions: one statement per phase, cross-faded in place (no slide)
+   - picture states: the nurse appears only after credentialing (no implied shortcut)
+   - rim light: the moment the shift fills
+   - pull-back: the corridor shrinks into one lit window of the hospital, which is opaque underneath (a true zoom-out)
+   - lit windows: every other unit Trio runs
+   - lockup: the category line and the single ask */
+window.addEventListener('DOMContentLoaded',function(){
+  var html=document.documentElement;
+  if(!html.classList.contains('fd-motion')) return;
+  if(!window.gsap||!window.ScrollTrigger){ html.classList.remove('fd-motion'); return; }
+  clearTimeout(window.__fdTimer);
+  try{
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)",function(){
+      var corridor=document.getElementById('corridor'), hospital=document.getElementById('hospital');
+      var railFill=document.getElementById('railFill'), lastKey='';
+      function sync(p){
+        var x=p*100, data=TRACKS[track], ticks=document.querySelectorAll('.tick'), cur=-1;
+        for(var i=0;i<data.length;i++){ if(x>=STEP_AT[i]) cur=i; }
+        ticks.forEach(function(t,i){ t.classList.toggle('done', x>=DONE_AT[i]); t.classList.toggle('active', i===cur && x<DONE_AT[i]); });
+        // day: snaps to each step's day; only credentialing counts through its range
+        var day=1;
+        if(cur>=0){ var prev=cur?data[cur-1].day:1;
+          if(cur===5){ day=Math.round(prev+(data[5].day-prev)*Math.min(1,Math.max(0,(x-STEP_AT[5])/(DONE_AT[5]-STEP_AT[5])))); }
+          else day=data[cur].day; }
+        dayEl.textContent=day;
+        var k=0; for(var j=0;j<DONE_AT.length;j++){ if(x>=DONE_AT[j]) k=j+1; }
+        var n=DONE_AT.length, fill=0;
+        if(k>0){ fill=(k-1)/(n-1); if(k<n){ fill+=Math.min(1,Math.max(0,(x-DONE_AT[k-1])/(DONE_AT[k]-DONE_AT[k-1])))/(n-1); } }
+        railFill.style.transform='scaleX('+fill+')';
+        var pic = (track==='rn') ? (x>=58?4:x>=56?3:x>=54?2:1) : (x>=54?4:1);
+        story.classList.toggle('is-filled', x>=60);
+        var fAt=(track==='rn')?58:54, d=x-fAt, br=d<0?1:d<1.2?1+0.14*d/1.2:Math.max(1,1.14-0.14*(d-1.2)/3);
+        if(l4) l4.style.filter=br>1.001?'brightness('+br.toFixed(3)+')':'';
+        if(story.dataset.pic!=pic) story.dataset.pic=pic;
+        var key=track+cur;
+        if(key!==lastKey){ lastKey=key;
+          if(cur<0){ nowB.textContent=''; nowS.textContent=''; }
+          else { nowB.textContent=data[cur].t; nowB.className=data[cur].lo?'lo':''; nowS.textContent=data[cur].d; } }
+      }
+      var tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:story,start:"top top",end:"bottom bottom",scrub:0.6,onUpdate:function(s){sync(s.progress);}}});
+      tl.set({},{},100);
+      function cap(id,a,b){ tl.to('#'+id,{autoAlpha:1,duration:2.5},a); if(b) tl.to('#'+id,{autoAlpha:0,duration:2},b); }
+      tl.to('#capA',{autoAlpha:0,duration:2},8);
+      tl.to('#cue',{autoAlpha:0,duration:2},2);
+      cap('capB',10,19); cap('capC',21,33); cap('capD',35,52); cap('capE',59.5,65); cap('capF',73,81.5);
+
+      gsap.set(corridor,{transformOrigin:"49.5% 50.6%"});
+      // phones: shift the picture so the nurses' station is in view, then ease back to center before the pull-back
+      var world=document.getElementById('world');
+      function shift(){ var fw=Math.max(innerWidth, innerHeight*16/9); return innerWidth<=900 && track==='rn' ? -0.2*fw : 0; }
+      var S={k:1}; function applyShift(){ gsap.set(world,{x:S.k*shift()}); }
+      tl.to(S,{k:0,duration:5,ease:"power1.inOut",onUpdate:applyShift},63); applyShift();
+      window.addEventListener('resize',applyShift);
+      tl.fromTo(corridor,{scale:1},{scale:1.05,duration:60},0);
+      // the fill is marked with light, not a graphic: the station brightens as the chair fills
+
+      // the clock and controls clear out before the pull-back
+      tl.to(['#clock','.topbar'],{autoAlpha:0,duration:2},65);
+      // pull-back: hospital opaque underneath from the start, corridor shrinks into the target window
+      // three-stage pull-back, log-scale so each halving takes equal scroll:
+      // A) the corridor shrinks into the lit pane of the window seen from outside (the pane is exactly 16:9, a third of the frame)
+      // B) that window shrinks into its place on the whole facade
+      var bridge=document.getElementById('bridge'), L=Math.log, E=Math.exp, OX=4, OY=-2.9; // bridge pane center (49.5,50.6) -> facade window (53.5,47.7)
+      tl.set(bridge,{autoAlpha:1,transformOrigin:"49.5% 50.6%",scale:1.05/0.339},66);
+      var A={t:0}; tl.to(A,{t:1,duration:6,ease:"power1.in",onUpdate:function(){ var sc=E(L(1.05)+(L(0.339)-L(1.05))*A.t); gsap.set(corridor,{scale:sc}); gsap.set(bridge,{scale:sc/0.339}); }},66);
+      tl.set(hospital,{autoAlpha:1,opacity:0,transformOrigin:"53.5% 47.7%"},72);
+      var B={t:0}; tl.to(B,{t:1,duration:7,ease:"power1.out",onUpdate:function(){ var t=B.t, sb=E(L(0.044)*t);
+          gsap.set(bridge,{scale:sb,xPercent:-50+OX*t,yPercent:-50+OY*t});
+          gsap.set(corridor,{scale:sb*0.339,xPercent:-50+OX*t,yPercent:-50+OY*t});
+          gsap.set(hospital,{scale:sb/0.044,xPercent:-50-OX*(1-t),yPercent:-50-OY*(1-t),opacity:Math.min(1,Math.max(0,(t-0.05)/0.30))}); }},72);
+      tl.set(hospital,{scale:22.73,xPercent:-50-OX,yPercent:-50-OY},71.9);
+      tl.to(bridge,{autoAlpha:0,duration:1.5},76.5);
+      tl.to(corridor,{autoAlpha:0,duration:.6},78.8);
+      tl.to('.litblock.target',{opacity:1,duration:.5},78.8);   // the window we left lights first
+      tl.to('.litblock:not(.target)',{opacity:1,duration:.5,stagger:.22},80.4);
+      // lockup
+      tl.to('.lockscrim',{opacity:1,duration:3},81.5);
+      tl.to('#lockup',{autoAlpha:1,duration:3},83.5);
+
+      document.getElementById('skip').addEventListener('click',function(e){ e.preventDefault();
+        var st=tl.scrollTrigger, stage=document.getElementById('stage');
+        gsap.to(stage,{opacity:0,duration:.15,onComplete:function(){ window.scrollTo({top:st.start+(st.end-st.start)*0.94}); tl.progress(0.94); sync(0.94);
+          gsap.to(stage,{opacity:1,duration:.3,onComplete:function(){ document.querySelector('#lockup a').focus({preventScroll:true}); }}); }}); });
+      window.__fdSync=function(){ lastKey=''; applyShift(); sync(tl.scrollTrigger.progress); };
+      sync(0);
+      return function(){ window.__fdSync=null; };
+    });
+  }catch(err){ html.classList.remove('fd-motion'); console.error(err); }
+});
+</script>
+</body>
+</html>
