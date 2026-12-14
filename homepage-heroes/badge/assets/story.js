@@ -25,7 +25,7 @@
       ['The nurse accepts. You track credentials in Trio.', 'Credentialing'],
       ['Trio works with the supplier during the assignment.', 'Request covered'],
       ['You can check the timecard before you pay.', 'Review needed'],
-      [closeLine+'The overtime charge still needs review.', 'Request covered']
+      ['Trio shows every request across your system, and what still needs your review.', 'Request covered']
     ],
     ob: [
       ['Labor and delivery requests coverage. Trio checks the specialty and dates.', 'Open request'],
@@ -35,7 +35,7 @@
       ['The physician accepts. You track credentials in Trio.', 'Credentialing'],
       ['Trio works with the supplier during the assignment.', 'Request covered'],
       ['Your team checks the rate, travel and other expenses against the contract.', 'Review needed'],
-      [closeLine+'The travel charge still needs review.', 'Request covered']
+      ['Trio shows every request across your system, and what still needs your review.', 'Request covered']
     ]
   };
   const states = [['open','clock'],['active','send'],['active','papers'],['active','send'],['active','clock'],['ready','check'],['open','flag'],['ready','check']];
@@ -98,7 +98,7 @@
     const [line, status] = cuts[track][index];
     const title = $$('#'+track+' dt')[index];
     $('h1').replaceChildren(...title.cloneNode(true).childNodes);
-    $('h1').classList.toggle('long',[1,6].includes(index)||(index===2&&track==='ob'));
+    $('h1').classList.toggle('long',index===2&&track==='ob');
     $('.caption p').textContent = line;
     setState(badge,status,states[index]);
     reviewing=false;
@@ -201,6 +201,7 @@
     }
     if(i===1&&track==='ob')marker.style.transform='translateX('+(-25*(1-out((u-.1)/.49)))+'%)';
     if(i===2||i===3)proposal(i,u);
+    if(i===6){const early=!still&&u<.70; if(early!==reviewing){reviewing=early; setState(badge,early?(track==='rn'?'Timecard review':'Invoice review'):cuts[track][6][1],states[early?2:6]);}}
     if(i===6)checks.forEach((el,k)=>{
       const f=out((u-.10-k*.30)/.24);
       el.style.transform='translateY('+28*(1-f)+'%)';
@@ -219,7 +220,7 @@
     cancelAnimationFrame(raf);
     lastTick=undefined;
     transport();
-    if(!failed&&playing&&!suspended&&visible&&!document.hidden&&!reduced.matches)
+    if(!failed&&playing&&!suspended&&visible&&!document.hidden&&!reduced.matches&&document.body.classList.contains('ready'))
       raf=requestAnimationFrame(tick);
   }
   function tick(now){
@@ -263,6 +264,7 @@
     failed=true;
     cancelAnimationFrame(raf);
     document.body.classList.remove('ready');
+    document.documentElement.classList.remove('js');
     if(reader.open)reader.close();
     fallback.append(transcript);
     fallback.hidden=false;
@@ -272,7 +274,7 @@
   }
   const initial=rig.cloneNode(true), opening=$('.caption').cloneNode(true);
   try{
-    if(!reader.showModal||!window.IntersectionObserver||!Array.prototype.findLastIndex)return;
+    if(!reader.showModal||!window.IntersectionObserver||!Array.prototype.findLastIndex){document.documentElement.classList.remove('js');return;}
     for(const image of [meeting,portrait]){
       image.addEventListener('error',()=>image.classList.add('missing'));
       image.addEventListener('load',()=>image.classList.remove('missing'));
@@ -349,7 +351,9 @@
     order();
     $('.reader').append(transcript);
     fallback.hidden=true;
-    document.body.classList.add('ready');
-    sync();
+    // Start the opening only once the type and the reel marks are in, capped at 800 ms.
+    const go=()=>{if(go.done||failed)return;go.done=true;document.body.classList.add('ready');sync();};
+    const loaded=src=>new Promise(done=>{const im=new Image();im.onload=im.onerror=done;im.src=src;});
+    Promise.race([Promise.all([document.fonts?document.fonts.ready:null,loaded('assets/trio-mark.png'),loaded('assets/clip.svg')]),new Promise(done=>setTimeout(done,800))]).then(go,go);
   }catch(error){restore(error)}
 })();
