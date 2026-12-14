@@ -3,6 +3,7 @@
   const $ = (query, node = document) => node.querySelector(query);
   const $$ = (query, node = document) => Array.from(node.querySelectorAll(query));
   const scene = $('.scene'), rig = $('.rig'), swivel = $('.swivel'), badge = $('.badge'), flip = $('.flip');
+  const tab = $('.turn-tab',flip);
   const sheet = $('.paper'), portrait = $('.portrait'), scanner = $('.scanner'), exception = $('.exception');
   const fan = $('.fan'), forms = $$('.proposal'), meeting = $('.meeting');
   const route = $('.route'), rates = $('.rates'), dates = $('.dates'), audit = $('.audit');
@@ -119,7 +120,9 @@
       }
     });
     rig.classList.toggle('landscape',index===5);
-    flip.setAttribute('aria-label',index===7?'Return to the open badge':'Turn badge to the next step');
+    flip.setAttribute('aria-label',index===7?'Flip back to the first step':'Flip badge to the next step');
+    $('span',tab).textContent=index===7?'Flip back':'Flip badge';
+    tab.classList.toggle('return',index===7);
     portrait.style.transform = sheet.style.transform = '';
     fan.hidden=true;
   }
@@ -175,6 +178,13 @@
     }
     const t=elapsed-start[i], span=start[i+1]-start[i], still=held||reduced.matches;
     const u=still?span:t;
+    // The woven tab unrolls from the reel on the two holds. Use the story clock
+    // so the opening, reduced motion and pauses never need a separate timer.
+    const manual = still || !playing;
+    const pull = manual ? 1 : i===1 ? out((t-.66)/.26)*smooth((span-t)/.18)
+                            : i===7 ? out((t-1.35)/.26) : 0;
+    flip.classList.toggle('discoverable',still || (i===0 ? t>1 : i!==7 || t>=.8));
+    tab.style.setProperty('--fold',(100*(1-pull))+'%');
     let twist=0;
     // A pause at a turn presents the face. Resuming keeps that face until the next cut.
     const exiting = turns.includes(i+1)&&span-t<.19;
@@ -341,7 +351,8 @@
       visible=entry.isIntersecting&&entry.intersectionRatio>=.18;
       sync();
     },{threshold:[0,.18]}).observe(scene);
-    // Keep sequential keyboard navigation in the same order as the layout.
+    // Keep the badge immediately after the two journey choices in keyboard order.
+    $('.tracks').after(scene);
     const narrow=matchMedia('(max-width:800px)');
     const order=()=>{
       if(narrow.matches)$('.transport').after($('.actions'));
