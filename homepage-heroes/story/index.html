@@ -59,8 +59,6 @@ a{color:inherit}
 .frame{position:absolute;left:50%;top:50%;width:max(100vw, calc(100vh * 16 / 9));aspect-ratio:16/9;transform:translate(-50%,-50%)}
 .frame>img,.frame .l4>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .corridor .l1,.corridor .l2,.corridor .l3{opacity:0}
-html.fd-motion .corridor .l2,html.fd-motion .corridor .l3,html.fd-motion .corridor .l4{transition:opacity .35s ease}
-.story[data-pic="2"] .l2,.story[data-pic="3"] .l3,.story[data-pic="4"] .l4{opacity:1!important}
 .corridor .l4{position:absolute;inset:0;opacity:1}
 .corridor .l4 .final-locums{display:none}
 /* signature: green rim light on a pixel-aligned Nano Banana 3 cutout of the nurse; only the glow shows */
@@ -120,8 +118,11 @@ html.fd-motion .now{min-height:24px}
 .lockup .ctas{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 
 /* motion layout */
-html.fd-motion .story{height:760vh}
+html.fd-motion .story{height:calc(100vh + var(--travel, 0px))}
 html.fd-motion .stage{position:sticky;top:0;height:100vh;min-height:0}
+html.fd-motion .corridor,html.fd-motion .bridge{transform-origin:49.5% 50.6%}
+html.fd-motion .hospital{transform-origin:53.5% 47.7%}
+html.fd-motion #lockup .ctas{opacity:0;visibility:hidden}
 html.fd-motion .corridor .l1{opacity:1}
 html.fd-motion .corridor .l4{opacity:0}
 html.fd-motion .motion-only{display:block}
@@ -130,7 +131,7 @@ html.fd-motion .static-only{display:none}
 html.fd-motion .cap{position:absolute;left:0;top:0;opacity:0;visibility:hidden}
 html.fd-motion #capA{opacity:1;visibility:visible}
 html.fd-motion .lockup{position:absolute;left:0;bottom:0;padding:0 40px 10vh;opacity:0;visibility:hidden}
-@media (max-width:900px){html:not(.fd-motion) #world{transform:translateX(calc(-0.2 * max(100vw, 100vh * 16 / 9)))}}
+@media (max-width:900px){html:not(.fd-motion) .story[data-track="rn"] #world{transform:translateX(calc(-0.2 * max(100vw, 100vh * 16 / 9)))}}
 html:not(.fd-motion) .stage{display:flex;flex-direction:column;justify-content:flex-end}
 html:not(.fd-motion) .lockup{order:1}
 html:not(.fd-motion) .clock{order:2;position:relative;left:auto;right:auto;bottom:auto;margin:0 40px 60px;width:auto;max-width:720px}
@@ -316,13 +317,10 @@ var TRACKS = {
     {t:"Physician arrives", day:86, d:"Travel booked and tracked; expenses managed to the contract.", lo:1}
   ]
 };
-/* scroll beats (0-100): when each step starts and finishes. Credentialing gets the longest stretch. */
-var STEP_AT=[10,15,20,25,30,35,54], DONE_AT=[15,20,25,30,35,54,60];
-var story=document.getElementById('story'), track='rn', l4=null;
+var story=document.getElementById('story'), track='rn';
 var nowB=document.querySelector('#now b'), nowS=document.querySelector('#now span'), dayEl=document.getElementById('dayNum');
 
 function build(){
-  l4=document.querySelector('.corridor .l4');
   var data=TRACKS[track];
   document.getElementById('ticks').innerHTML=data.map(function(s,i){return '<i class="tick'+(s.lo?' lo':'')+'" style="left:'+(i/(data.length-1)*100)+'%"></i>';}).join('');
   document.getElementById('staticSteps').innerHTML=data.map(function(s){return '<li><b>'+s.t+(s.lo?' (physicians)':'')+'</b>'+s.d+'</li>';}).join('')+'';
@@ -364,95 +362,187 @@ document.querySelectorAll('.seg button').forEach(function(b){
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script defer>
-/* motion.js: the scroll story. Each tween's job:
-   - day numeral + rail: time is the protagonist; the honest wait is the story
-   - captions: one statement per phase, cross-faded in place (no slide)
-   - picture states: the nurse appears only after credentialing (no implied shortcut)
-   - rim light: the moment the shift fills
-   - pull-back: the corridor shrinks into one lit window of the hospital, which is opaque underneath (a true zoom-out)
-   - lit windows: every other unit Trio runs
-   - lockup: the category line and the single ask */
+/* One scroll distance drives motion, text, days and rail in either direction.
+   Durations are CSS pixels, independent of how tall the sticky viewport is. */
+var beats={
+  intro:80, need:700, review:700, release:600, rank:600, offer:600,
+  credentials:1600, empty:200, arriving:520, approaching:560, seated:440,
+  fill:700, pane:1100, facade:1800, windows:700, lockup:1300
+};
+var at={}, travel=0;
+Object.keys(beats).forEach(function(name){ at[name]=travel; travel+=beats[name]; });
+story.style.setProperty('--travel',travel+'px');
+
 window.addEventListener('DOMContentLoaded',function(){
   var html=document.documentElement;
-  if(!html.classList.contains('fd-motion')) return;
-  if(!window.gsap||!window.ScrollTrigger){ html.classList.remove('fd-motion'); return; }
+  if(!window.gsap || !window.ScrollTrigger){ html.classList.remove('fd-motion'); return; }
   clearTimeout(window.__fdTimer);
   try{
     gsap.registerPlugin(ScrollTrigger);
-    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)",function(){
-      var corridor=document.getElementById('corridor'), hospital=document.getElementById('hospital');
-      var railFill=document.getElementById('railFill'), lastKey='';
-      function sync(p){
-        var x=p*100, data=TRACKS[track], ticks=document.querySelectorAll('.tick'), cur=-1;
-        for(var i=0;i<data.length;i++){ if(x>=STEP_AT[i]) cur=i; }
-        ticks.forEach(function(t,i){ t.classList.toggle('done', x>=DONE_AT[i]); t.classList.toggle('active', i===cur && x<DONE_AT[i]); });
-        // day: snaps to each step's day; only credentialing counts through its range
-        var day=1;
-        if(cur>=0){ var prev=cur?data[cur-1].day:1;
-          if(cur===5){ day=Math.round(prev+(data[5].day-prev)*Math.min(1,Math.max(0,(x-STEP_AT[5])/(DONE_AT[5]-STEP_AT[5])))); }
-          else day=data[cur].day; }
-        dayEl.textContent=day;
-        var k=0; for(var j=0;j<DONE_AT.length;j++){ if(x>=DONE_AT[j]) k=j+1; }
-        var n=DONE_AT.length, fill=0;
-        if(k>0){ fill=(k-1)/(n-1); if(k<n){ fill+=Math.min(1,Math.max(0,(x-DONE_AT[k-1])/(DONE_AT[k]-DONE_AT[k-1])))/(n-1); } }
-        railFill.style.transform='scaleX('+fill+')';
-        var pic = (track==='rn') ? (x>=58?4:x>=56?3:x>=54?2:1) : (x>=54?4:1);
-        story.classList.toggle('is-filled', x>=60);
-        var fAt=(track==='rn')?58:54, d=x-fAt, br=d<0?1:d<1.2?1+0.14*d/1.2:Math.max(1,1.14-0.14*(d-1.2)/3);
-        if(l4) l4.style.filter=br>1.001?'brightness('+br.toFixed(3)+')':'';
-        if(story.dataset.pic!=pic) story.dataset.pic=pic;
-        var key=track+cur;
-        if(key!==lastKey){ lastKey=key;
-          if(cur<0){ nowB.textContent=''; nowS.textContent=''; }
-          else { nowB.textContent=data[cur].t; nowB.className=data[cur].lo?'lo':''; nowS.textContent=data[cur].d; } }
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',function(){
+      html.classList.add('fd-motion');
+      var corridor=document.getElementById('corridor'), bridge=document.getElementById('bridge');
+      var hospital=document.getElementById('hospital'), world=document.getElementById('world');
+      var rail=document.getElementById('railFill'), ticks=story.querySelectorAll('.tick');
+      var l2=corridor.querySelector('.l2'), l3=corridor.querySelector('.l3'), l4=corridor.querySelector('.l4');
+      var steps=[at.need,at.review,at.release,at.rank,at.offer,at.credentials,at.empty];
+      var capE=document.getElementById('capE'), cursor={x:0}, lastKey='';
+
+      function part(x,start,length){ return Math.max(0,Math.min(1,(x-start)/length)); }
+      function clock(x){
+        var data=TRACKS[track], cur=-1;
+        while(cur+1<steps.length && x>=steps[cur+1]) cur++;
+        var filled=x>=at.fill, key=track+cur+filled;
+        if(key!==lastKey){
+          lastKey=key;
+          ticks.forEach(function(t,i){
+            t.classList.toggle('done',i<cur || filled);
+            t.classList.toggle('active',i===cur && !filled);
+          });
+          story.classList.toggle('is-filled',filled);
+          nowB.textContent=cur<0?'':data[cur].t;
+          nowB.className=cur>=0 && data[cur].lo?'lo':'';
+          nowS.textContent=cur<0?'':data[cur].d;
+        }
+        // Only the wait runs continuously. Keep the approved calendar-day endpoints.
+        var day=cur<0?1:data[cur].day;
+        if(cur===5) day=Math.round(data[4].day+(data[5].day-data[4].day)*part(x,at.credentials,beats.credentials));
+        if(dayEl.textContent!==String(day)) dayEl.textContent=day;
+        // Leave the final part of the rail moving until the chair actually fills.
+        var fraction=0;
+        if(cur>=5) fraction=(5+part(x,at.credentials,at.fill-at.credentials))/6;
+        else if(cur>=0) fraction=(cur+part(x,steps[cur],steps[cur+1]-steps[cur]))/6;
+        rail.style.transform='scaleX('+fraction+')';
       }
-      var tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:story,start:"top top",end:"bottom bottom",scrub:0.6,onUpdate:function(s){sync(s.progress);}}});
-      tl.set({},{},100);
-      function cap(id,a,b){ tl.to('#'+id,{autoAlpha:1,duration:2.5},a); if(b) tl.to('#'+id,{autoAlpha:0,duration:2},b); }
-      tl.to('#capA',{autoAlpha:0,duration:2},8);
-      tl.to('#cue',{autoAlpha:0,duration:2},2);
-      cap('capB',10,19); cap('capC',21,33); cap('capD',35,52); cap('capE',59.5,65); cap('capF',73,81.5);
 
-      gsap.set(corridor,{transformOrigin:"49.5% 50.6%"});
-      // phones: shift the picture so the nurses' station is in view, then ease back to center before the pull-back
-      var world=document.getElementById('world');
-      function shift(){ var fw=Math.max(innerWidth, innerHeight*16/9); return innerWidth<=900 && track==='rn' ? -0.2*fw : 0; }
-      var S={k:1}; function applyShift(){ gsap.set(world,{x:S.k*shift()}); }
-      tl.to(S,{k:0,duration:5,ease:"power1.inOut",onUpdate:applyShift},63); applyShift();
-      window.addEventListener('resize',applyShift);
-      tl.fromTo(corridor,{scale:1},{scale:1.05,duration:60},0);
-      // the fill is marked with light, not a graphic: the station brightens as the chair fills
+      // Each incoming image covers an opaque previous state. Scrubbing back
+      // reconstructs the identical mix with no wall-clock CSS transitions.
+      function pictures(x){
+        var rn=track==='rn', start=rn?at.seated:at.arriving;
+        var a=part(x,at.arriving,240), b=part(x,at.approaching,240);
+        var c=part(x,start,rn?320:720);
+        l2.style.opacity=rn?a:0;
+        l3.style.opacity=rn?b:0;
+        l4.style.opacity=c;
+        var pic=c>=.5?4:rn && b>=.5?3:rn && a>=.5?2:1;
+        if(story.dataset.pic!=pic) story.dataset.pic=pic;
+        // Physicians have a single arrival frame. Let its light and caption
+        // unfold across the time spent walking down the hall on Nursing.
+        var caption=part(x,rn?at.seated+280:at.approaching+480,360)-part(x,at.pane+720,320);
+        capE.style.opacity=caption;
+        capE.style.visibility=caption?'visible':'hidden';
+        var rise=rn?at.seated+160:at.arriving+560;
+        var light=part(x,rise,at.fill-rise)-part(x,at.fill,beats.fill);
+        l4.style.filter=light>0?'brightness('+(1+.14*light)+')':'';
+      }
 
-      // the clock and controls clear out before the pull-back
-      tl.to(['#clock','.topbar'],{autoAlpha:0,duration:2},65);
-      // pull-back: hospital opaque underneath from the start, corridor shrinks into the target window
-      // three-stage pull-back, log-scale so each halving takes equal scroll:
-      // A) the corridor shrinks into the lit pane of the window seen from outside (the pane is exactly 16:9, a third of the frame)
-      // B) that window shrinks into its place on the whole facade
-      var bridge=document.getElementById('bridge'), L=Math.log, E=Math.exp, OX=4, OY=-2.9; // bridge pane center (49.5,50.6) -> facade window (53.5,47.7)
-      tl.set(bridge,{autoAlpha:1,transformOrigin:"49.5% 50.6%",scale:1.05/0.339},66);
-      var A={t:0}; tl.to(A,{t:1,duration:6,ease:"power1.in",onUpdate:function(){ var sc=E(L(1.05)+(L(0.339)-L(1.05))*A.t); gsap.set(corridor,{scale:sc}); gsap.set(bridge,{scale:sc/0.339}); }},66);
-      tl.set(hospital,{autoAlpha:1,opacity:0,transformOrigin:"53.5% 47.7%"},72);
-      var B={t:0}; tl.to(B,{t:1,duration:7,ease:"power1.out",onUpdate:function(){ var t=B.t, sb=E(L(0.044)*t);
-          gsap.set(bridge,{scale:sb,xPercent:-50+OX*t,yPercent:-50+OY*t});
-          gsap.set(corridor,{scale:sb*0.339,xPercent:-50+OX*t,yPercent:-50+OY*t});
-          gsap.set(hospital,{scale:sb/0.044,xPercent:-50-OX*(1-t),yPercent:-50-OY*(1-t),opacity:Math.min(1,Math.max(0,(t-0.05)/0.30))}); }},72);
-      tl.set(hospital,{scale:22.73,xPercent:-50-OX,yPercent:-50-OY},71.9);
-      tl.to(bridge,{autoAlpha:0,duration:1.5},76.5);
-      tl.to(corridor,{autoAlpha:0,duration:.6},78.8);
-      tl.to('.litblock.target',{opacity:1,duration:.5},78.8);   // the window we left lights first
-      tl.to('.litblock:not(.target)',{opacity:1,duration:.5,stagger:.22},80.4);
-      // lockup
-      tl.to('.lockscrim',{opacity:1,duration:3},81.5);
-      tl.to('#lockup',{autoAlpha:1,duration:3},83.5);
+      function place(el,scale,dx,dy){
+        el.style.transform='translate('+(-50+dx)+'%,'+(-50+dy)+'%) scale('+scale+')';
+      }
+      function camera(x){
+        // Follow the nurse on narrow screens. A fixed station crop hides
+        // both hallway poses. Physicians stay centered throughout.
+        var shift=0;
+        if(innerWidth<=900 && track==='rn'){
+          var hall=part(x,at.credentials,at.arriving-at.credentials)
+                  -part(x,at.approaching+240,at.fill-at.approaching-240);
+          shift=(-.2+.15*hall)*Math.max(innerWidth,innerHeight*16/9);
+          shift*=1-part(x,at.pane-480,1120);
+        }
+        world.style.transform='translateX('+shift+'px)';
+        if(x<at.pane){
+          // Stay within the original 5% crop. The camera changes direction
+          // under the caption handoffs, so each chapter has a visible drift.
+          var push=.06*part(x,0,at.need)+.94*part(x,at.need,at.release-at.need)
+                  -part(x,at.release,at.credentials-at.release)
+                  +part(x,at.credentials,at.pane-at.credentials);
+          place(corridor,1+.05*push,0,0);
+          return;
+        }
+        // The pane occupies 33.9% of the bridge, the bridge 4.4% of the facade.
+        // Move their centers together, then land on the first lit window.
+        var a=part(x,at.pane,beats.pane), b=part(x,at.facade,beats.facade);
+        // Move fastest as the small pane crosses the bridge. Decelerate
+        // as the high-detail facade fills the screen, into the first light.
+        // Reserve the last 3% of log travel for a slow drift through the
+        // lights and lockup. The facade reaches its original scale at release.
+        b=.97*(1-Math.pow(1-b,1.85))+.03*part(x,at.facade,travel-at.facade);
+        var room=1.05*Math.pow(.339/1.05,Math.pow(a,2.5)), pane=Math.pow(.044,b);
+        place(corridor,room*pane,4*b,-2.9*b);
+        place(bridge,room/.339*pane,4*b,-2.9*b);
+        place(hospital,pane/.044,-4*(1-b),2.9*(1-b));
+        hospital.style.opacity=part(b,.05,.30);
+      }
 
-      document.getElementById('skip').addEventListener('click',function(e){ e.preventDefault();
-        var st=tl.scrollTrigger, stage=document.getElementById('stage');
-        gsap.to(stage,{opacity:0,duration:.15,onComplete:function(){ window.scrollTo({top:st.start+(st.end-st.start)*0.94}); tl.progress(0.94); sync(0.94);
-          gsap.to(stage,{opacity:1,duration:.3,onComplete:function(){ document.querySelector('#lockup a').focus({preventScroll:true}); }}); }}); });
-      window.__fdSync=function(){ lastKey=''; applyShift(); sync(tl.scrollTrigger.progress); };
-      sync(0);
-      return function(){ window.__fdSync=null; };
+      function render(){
+        // GSAP rounds the tween ratio. Snap only the discrete clock to the
+        // nearest CSS pixel so exact boundaries agree across device scales.
+        clock(Math.round(cursor.x));
+        pictures(cursor.x);
+        camera(cursor.x);
+      }
+      var tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+        trigger:story,start:'top top',end:'bottom bottom',scrub:.16
+      }});
+      tl.to(cursor,{x:travel,duration:travel,onUpdate:render},0);
+      function fade(target,to,start,length){
+        tl.to(target,{autoAlpha:to,duration:length},start);
+      }
+      // Hand off captions in place, without superimposing two lines of type.
+      function change(from,to,when){
+        fade(from,0,when-240,240);
+        fade(to,1,when,240);
+      }
+      fade('#cue',0,0,160);
+      change('#capA','#capB',at.review);
+      change('#capB','#capC',at.release);
+      change('#capC','#capD',at.credentials);
+      fade('#capD',0,at.empty-40,280);
+      fade(['#clock','.topbar'],0,at.pane-200,480);
+      fade('#capF',1,at.facade-400,320);
+      fade('#capF',0,at.lockup-320,320);
+
+      tl.set(bridge,{autoAlpha:1},at.pane);
+      fade(bridge,0,at.windows-1360,800);
+      fade(corridor,0,at.windows-160,160);
+      fade('.litblock.target',1,at.windows-160,280);
+      var lights=hospital.querySelectorAll('.litblock:not(.target)');
+      tl.to(lights,{opacity:1,duration:280,stagger:(beats.windows+240)/(lights.length-1)},at.windows+40);
+      fade('.lockscrim',1,at.lockup-360,beats.lockup+360);
+      fade('#lockup',1,at.lockup,480);
+      fade('#lockup .ctas',1,at.lockup+400,760);
+
+      function sync(){
+        ticks=story.querySelectorAll('.tick');
+        lastKey='';
+        render();
+      }
+      function skip(e){
+        e.preventDefault();
+        var stage=document.getElementById('stage');
+        gsap.to(stage,{opacity:0,duration:.15,onComplete:function(){
+          window.scrollTo(0,tl.scrollTrigger.end);
+          tl.progress(1);
+          gsap.to(stage,{opacity:1,duration:.3,onComplete:function(){
+            document.querySelector('#lockup a').focus({preventScroll:true});
+          }});
+        }});
+      }
+      var link=document.getElementById('skip');
+      link.addEventListener('click',skip);
+      window.addEventListener('resize',render);
+      window.__fdSync=sync;
+      sync();
+      return function(){
+        window.__fdSync=null;
+        link.removeEventListener('click',skip);
+        window.removeEventListener('resize',render);
+        html.classList.remove('fd-motion');
+        [world,corridor,bridge,hospital].forEach(function(el){ el.style.transform=''; });
+        [hospital,l2,l3,l4].forEach(function(el){ el.style.opacity=''; });
+        l4.style.filter='';
+        capE.style.opacity=capE.style.visibility='';
+      };
     });
   }catch(err){ html.classList.remove('fd-motion'); console.error(err); }
 });
