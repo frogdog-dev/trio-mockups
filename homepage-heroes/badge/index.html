@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Healthcare’s workforce orchestration platform | Trio Workforce Solutions</title>
-<meta name="description" content="Follow a med-surg RN or OB/GYN request through Trio, from an open shift to timecard review and reporting.">
+<meta name="description" content="Follow a med-surg RN or OB/GYN request through Trio, from an open request to timecard review and reporting.">
 <link rel="icon" href="assets/trio-mark.png">
 <link rel="stylesheet" href="assets/style.css">
 <script defer src="assets/story.js"></script>
@@ -54,29 +54,42 @@
 <main id="story" class="fd-hero-tl" tabindex="-1" aria-label="Follow a staffing request through Trio">
  <div class="set">
   <span class="sr" role="status"></span>
-  <div class="bound stage">
+  <div class="stage">
     <div class="copy">
       <div class="tracks enhanced fd-tracks" role="group" aria-label="Choose a staffing story">
         <button data-track="rn" aria-pressed="true"><svg aria-hidden="true"><use href="#scrubs"/></svg>Nursing &amp; allied</button>
         <button data-track="ob" aria-pressed="false"><svg aria-hidden="true"><use href="#scope"/></svg>Physicians</button>
       </div>
       <div class="caption">
-        <h1>Med-surg needs<br>a nurse.</h1>
-        <p>Trio reviews your unit manager’s request for an RN.</p>
+        <h1>Med-surg is <br>one nurse short.</h1>
+        <p>Trio reviews an RN request for an upcoming assignment.</p>
       </div>
       <div class="actions">
         <a class="primary" href="#">Talk to a workforce advisor</a>
         <a class="secondary" href="#">Explore the platform</a>
       </div>
+      <a class="fallback-link" href="#journeys"><svg aria-hidden="true"><use href="#book"/></svg>Read both journeys</a>
+      <div class="transport fd-transport enhanced" role="group" aria-label="Story controls">
+        <button class="run" aria-label="Pause story"><svg aria-hidden="true"><use href="#pause"/></svg><span>Pause</span></button>
+        <div class="compact">
+          <button class="prev" aria-label="Previous chapter"><svg aria-hidden="true"><use href="#back"/></svg></button>
+          <label><select aria-label="Jump to chapter"></select></label>
+          <button class="next" aria-label="Next chapter"><svg aria-hidden="true"><use href="#back"/></svg></button>
+        </div>
+        <button class="read" aria-label="Full story" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#book"/></svg><span>Full story</span></button>
+      </div>
     </div>
-
-    <div class="scene fd-scene" aria-hidden="true">
+    <div class="scene fd-scene">
       <div class="rig fd-rig">
-        <div class="lanyard"><i></i><i></i></div>
+        <div class="lanyard"><i></i></div>
+        <div class="fan" hidden aria-hidden="true">
+          <div class="proposal"><svg viewBox="0 0 320 240"><use href="#vacancy"/></svg></div>
+          <div class="proposal"><svg viewBox="0 0 320 240"><use href="#vacancy"/></svg></div>
+        </div>
         <div class="fastener"></div>
-        <div class="swivel">
+        <div class="swivel" aria-hidden="true">
           <div class="badge">
-            <div class="head"><img src="assets/trio-mark.png" alt=""><b>Med-surg RN</b></div>
+            <div class="head"><b>Med-surg RN</b><span class="ticks"></span></div>
             <div class="print fd-print">
               <svg class="blank" viewBox="0 0 320 240"><use href="#vacancy"/></svg>
               <div class="proof route">
@@ -95,12 +108,13 @@
               <div class="scanner"></div>
               <div class="proof dates">
                 <div class="calendar">
+                  <small>Example</small>
                   <strong>18 to 21</strong>
                   <b>business days</b>
                   <span></span>
                 </div>
               </div>
-              <img class="meeting" src="assets/img/meet-rn.jpeg" alt="">
+              <img class="meeting" src="assets/img/meet-rn.webp" alt="">
               <div class="proof audit">
                 <b>Timecard review</b>
                 <div><svg><use href="#check"/></svg><span>Contract rate</span></div>
@@ -108,30 +122,21 @@
                 <div><svg><use href="#flag"/></svg><span>Overtime</span></div>
               </div>
             </div>
-            <div class="state"><svg><use href="#clock"/></svg><span>Open shift</span></div>
+            <div class="state"><svg><use href="#clock"/></svg><span>Open request</span></div>
+            <div class="exception" hidden><svg><use href="#flag"/></svg><b></b></div>
           </div>
         </div>
+        <button class="flip enhanced" aria-label="Turn badge to the next step"></button>
       </div>
-    </div>
-    <a class="fallback-link" href="#journeys"><svg aria-hidden="true"><use href="#book"/></svg>Read both journeys</a>
-    <div class="transport fd-transport enhanced" role="group" aria-label="Story controls">
-      <button class="run" aria-label="Pause story"><svg aria-hidden="true"><use href="#pause"/></svg></button>
-      <div class="chapters" role="group" aria-label="Jump to a chapter and pause"></div>
-      <div class="compact">
-        <button class="prev" aria-label="Previous chapter"><svg aria-hidden="true"><use href="#back"/></svg></button>
-        <label><select aria-label="Jump to chapter"></select></label>
-        <button class="next" aria-label="Next chapter"><svg aria-hidden="true"><use href="#back"/></svg></button>
-      </div>
-      <button class="read" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#book"/></svg>Read story</button>
     </div>
   </div>
  </div>
  <section class="bound company" aria-labelledby="platform">
    <h2 id="platform">Trio is healthcare’s workforce orchestration platform.</h2>
-   <p>Trio runs every contingent staffing request across the suppliers you choose. You control spend, set rate ranges and own your data.</p>
+   <p>Every contingent staffing request runs through Trio. You choose the suppliers, set rate ranges and own your data. Trio, your team or both can run the program.</p>
  </section>
  <div class="bound notes">
-   <span>Timelines are illustrative. Images are AI-generated placeholders.</span>
+   <span>Timelines and scenarios are illustrative. Images are AI-generated placeholders.</span>
    <span>AHS Staffing is part of our family of companies. We use the same scorecard for every supplier.</span>
  </div>
  <details id="journeys" class="bound text-story" open>
@@ -140,27 +145,27 @@
     <section id="rn">
      <h2>Nursing &amp; allied</h2>
      <dl>
-      <dt>Med-surg needs a nurse.</dt><dd>The unit manager requests an RN. Trio reviews the request before release.</dd>
-      <dt>Your suppliers get the request.</dt><dd>Trio sends the approved request to your chosen suppliers. You set the rate ranges.</dd>
-      <dt>Suppliers propose nurses.</dt><dd>Your suppliers submit RN candidates in Trio.</dd>
-      <dt>You choose the nurse.</dt><dd>Your team reviews the candidates, interviews a nurse and makes an offer.</dd>
-      <dt>Credentialing begins.</dt><dd>After the nurse accepts, the supplier uploads documents in Trio. Your team can track credentialing, which takes 18 to 21 business days in this example.</dd>
-      <dt>The nurse joins the unit.</dt><dd>The manager welcomes the nurse to med-surg. Trio’s service team works with the supplier throughout the assignment.</dd>
-      <dt>Trio checks the timecard.</dt><dd>Trio checks the contracted rate, shift differential and overtime before invoicing. Here an overtime charge needs a closer look. Trio flags potential overpayments before you pay.</dd>
-      <dt>Every request on one platform.</dt><dd>Trio brings coverage, spend and supplier performance together across your health system. Your team can see how quickly suppliers filled requests and use that information the next time a unit needs help.</dd>
+      <dt>Med-surg is <br>one nurse short.</dt><dd>The unit manager requests an RN for an upcoming assignment. Trio reviews the request before release.</dd>
+      <dt>Trio sends <br>the request.</dt><dd>Trio sends the approved request to your chosen suppliers. You set the rate ranges.</dd>
+      <dt>Suppliers <br>propose nurses.</dt><dd>Your suppliers submit RN candidates in Trio.</dd>
+      <dt>You choose <br>the nurse.</dt><dd>Your team reviews the candidates, interviews a nurse and makes an offer.</dd>
+      <dt>Credentialing <br>begins.</dt><dd>After the nurse accepts, the supplier uploads documents in Trio. Your team can track credentialing, which takes 18 to 21 business days in this example.</dd>
+      <dt>The nurse <br>joins the unit.</dt><dd>The manager welcomes the nurse to med-surg. In this example, Trio manages the assignment with the supplier.</dd>
+      <dt>Trio flags an <br>overtime charge.</dt><dd>Trio checks the contracted rate, shift differential and overtime before invoicing. Here an overtime charge needs a closer look. Trio flags potential overpayments before you pay.</dd>
+      <dt>Every request. <br>One platform.</dt><dd>Trio shows which requests are open and which are covered across your health system. The charge still needs review. Your team can see how quickly suppliers filled requests and use that information the next time a unit needs help.</dd>
      </dl>
     </section>
     <section id="ob">
      <h2>Physicians</h2>
      <dl>
-      <dt>Labor and delivery needs an OB/GYN.</dt><dd>The hospital requests physician coverage. Trio checks the specialty, dates and coverage needed.</dd>
-      <dt>Your suppliers get the request.</dt><dd>Trio releases the approved request to the suppliers you chose. The requested rate is compared with market rates.</dd>
-      <dt>Suppliers propose physicians.</dt><dd>Suppliers submit OB/GYN candidates. Each name is checked to see if another supplier has already presented the same physician.</dd>
-      <dt>You choose the physician.</dt><dd>Your physician leaders review the candidates, interview a physician and make an offer.</dd>
-      <dt>Credentialing begins.</dt><dd>After acceptance, your team tracks credentialing in Trio. It takes 60 to 90 days in this example, sometimes up to 120 days.</dd>
-      <dt>The OB/GYN arrives.</dt><dd>Travel is arranged and the physician starts on the unit. Trio’s service team works with the supplier throughout the assignment.</dd>
-      <dt>A travel charge needs review.</dt><dd>Rates, travel and other expenses are checked against the contract. Here a travel charge needs review before payment.</dd>
-      <dt>Every request on one platform.</dt><dd>Trio brings coverage, spend and supplier performance together across your health system. Your team can see how quickly suppliers filled requests and use that information for the next request.</dd>
+      <dt>The unit needs <br>an OB/GYN.</dt><dd>The hospital requests physician coverage. Trio checks the specialty, dates and coverage needed.</dd>
+      <dt>Trio sends <br>the request.</dt><dd>Trio sends the approved request to your suppliers and compares the rate with the market.</dd>
+      <dt>Suppliers propose <br>physicians.</dt><dd>Your suppliers submit OB/GYN candidates for your physician leaders to review in Trio.</dd>
+      <dt>You choose <br>the physician.</dt><dd>Your physician leaders review the candidates, interview a physician and make an offer.</dd>
+      <dt>Credentialing <br>begins.</dt><dd>After acceptance, your team tracks credentialing in Trio. It takes 60 to 90 days in this example, sometimes up to 120 days.</dd>
+      <dt>The OB/GYN <br>arrives.</dt><dd>The physician joins the labor and delivery team. In this example, Trio manages the assignment with the supplier.</dd>
+      <dt>A travel charge <br>needs review.</dt><dd>Your team checks the rate, travel and other expenses against the contract. Here a travel charge needs review before payment.</dd>
+      <dt>Every request. <br>One platform.</dt><dd>Trio shows which requests are open and which are covered across your health system. The charge still needs review. Your team can see how quickly suppliers filled requests and use that information for the next request.</dd>
      </dl>
     </section>
    </div>

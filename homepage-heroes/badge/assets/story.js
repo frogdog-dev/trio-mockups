@@ -2,328 +2,315 @@
   'use strict';
   const $ = (query, node = document) => node.querySelector(query);
   const $$ = (query, node = document) => Array.from(node.querySelectorAll(query));
-  const scene = $('.scene'), rig = $('.rig'), swivel = $('.swivel'), badge = $('.badge');
-  const sheet = $('.paper'), portrait = $('.portrait'), scanner = $('.scanner');
-  const meeting = $('.meeting'), rates = $('.rates'), dates = $('.dates'), audit = $('.audit');
-  const toggle = $('.run'), tracks = $$('.tracks button'), navigation = $('.chapters');
+  const scene = $('.scene'), rig = $('.rig'), swivel = $('.swivel'), badge = $('.badge'), flip = $('.flip');
+  const sheet = $('.paper'), portrait = $('.portrait'), scanner = $('.scanner'), exception = $('.exception');
+  const fan = $('.fan'), forms = $$('.proposal'), meeting = $('.meeting');
+  const route = $('.route'), rates = $('.rates'), dates = $('.dates'), audit = $('.audit');
+  const marker = $('.gauge span'), checks = $$('.audit div');
+  const routeArrows = $('svg',route), routeEnd = $('span',route);
+  const toggle = $('.run'), chooser = $('select'), tracks = $$('.tracks button');
   const reader = $('dialog'), transcript = $('.transcript'), fallback = $('.text-story');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const labels = ['Request','Suppliers','Candidates','Offer','Credentials','Start','Billing','All requests'];
-  const start = [0, 2.35, 4.18, 6.22, 8.28, 11.34, 13.75, 16.8, 19.8];
+  const labels = ['Intake','Sent','Proposed','Offer made','Credentials','Covered','Flagged','All requests'];
+  const start = [0, 1.7, 4, 5.75, 7.35, 10.05, 12.2, 15.05, 19.8];
   const duration = start.at(-1);
-  // A scene has a headline break, a single action, then the words on the badge.
+  // The reader supplies the actual headlines for the film as well.
+  const closeLine = 'Trio shows coverage across your system. ';
   const cuts = {
     rn: [
-      ['Med-surg needs|a nurse.', 'Trio reviews your unit manager’s request for an RN.', 'Open shift'],
-      ['Trio contacts|your suppliers.', 'You choose the suppliers and set the rate ranges.', 'Request sent'],
-      ['Suppliers|propose nurses.', 'Your team reviews RN candidates in Trio.', 'Candidate'],
-      ['You choose|the nurse.', 'After the interview, your team makes an offer.', 'Offer made'],
-      ['Credentialing|begins.', 'The nurse accepts. You track credentials in Trio.', 'Credentialing'],
-      ['The nurse|joins the unit.', 'The manager welcomes the nurse. Trio helps manage the assignment.', 'Shift covered'],
-      ['Trio flags an|overtime charge.', 'You can check the timecard before you pay.', 'Review needed'],
-      ['Every request.|One platform.', 'Trio shows you coverage, spend and supplier performance across your health system.', 'Shift covered']
+      ['Trio reviews an RN request for an upcoming assignment.', 'Open request'],
+      ['You choose the suppliers and set the rate ranges.', 'Request sent'],
+      ['Your team reviews RN candidates in Trio.', 'Candidate'],
+      ['After the interview, your team makes an offer.', 'Offer made'],
+      ['The nurse accepts. You track credentials in Trio.', 'Credentialing'],
+      ['Trio works with the supplier during the assignment.', 'Request covered'],
+      ['You can check the timecard before you pay.', 'Review needed'],
+      [closeLine+'The overtime charge still needs review.', 'Request covered']
     ],
     ob: [
-      ['Labor and delivery|needs an OB/GYN.', 'Your hospital requests coverage. Trio checks the specialty and dates.', 'Open request'],
-      ['Trio contacts|your suppliers.', 'Trio sends the approved request and compares the rate to the market.', 'Request sent'],
-      ['Suppliers propose|physicians.', 'Each name is checked for duplicate submissions.', 'Candidate'],
-      ['You choose|the physician.', 'Your team reviews candidates, conducts interviews and makes an offer.', 'Offer made'],
-      ['Credentialing|begins.', 'The physician accepts. You track credentials in Trio.', 'Credentialing'],
-      ['The OB/GYN|arrives.', 'Travel is arranged. The physician starts and Trio helps manage the assignment.', 'Shift covered'],
-      ['A travel charge|needs review.', 'Your team checks the rate, travel and other expenses against the contract.', 'Review needed'],
-      ['Every request.|One platform.', 'Trio shows you coverage, spend and supplier performance across your health system.', 'Shift covered']
+      ['Labor and delivery requests coverage. Trio checks the specialty and dates.', 'Open request'],
+      ['Your suppliers get the request. Trio compares the rate with the market.', 'Request sent'],
+      ['Your team reviews OB/GYN candidates in Trio.', 'Candidate'],
+      ['After the interview, your team makes an offer.', 'Offer made'],
+      ['The physician accepts. You track credentials in Trio.', 'Credentialing'],
+      ['Trio works with the supplier during the assignment.', 'Request covered'],
+      ['Your team checks the rate, travel and other expenses against the contract.', 'Review needed'],
+      [closeLine+'The travel charge still needs review.', 'Request covered']
     ]
   };
-  const states = [['open','clock'],['active','send'],['active','papers'],['active','check'],['active','clock'],['ready','check'],['open','flag'],['ready','check']];
+  const states = [['open','clock'],['active','send'],['active','papers'],['active','send'],['active','clock'],['ready','check'],['open','flag'],['ready','check']];
   const clamp = v => Math.max(0,Math.min(1,v));
   const out = v => 1 - Math.pow(1 - clamp(v),3);
   const smooth = v => { const f = clamp(v); return f*f*(3-2*f); };
   const setIcon = (node, name) => $('use', node).setAttribute('href','#'+name);
-  const setState = (card, text, [tone,icon]) => {
+  function setState(card,text,[tone,icon]){
     card.dataset.tone = tone;
     $('.state span',card).textContent = text;
     setIcon($('.state',card),icon);
-  };
+  }
   let track = 'rn', chapter = -1, elapsed = 0, lastTick, raf, visible = false;
-  let playing = !reduced.matches, automatic = true, held = false, suspended = false;
-  let bars, buttons, extras, failed = false;
-  const chooser = $('.compact select'), route = $('.route'), small = matchMedia('(max-width:900px)');
-  let carry = false;
-  const preload = [];
-  function prepareRack() {
-    return ['Imaging','Dialysis','ICU','',''].map((role,i) => {
+  let playing = !reduced.matches, held = false, suspended = false, failed = false;
+  let bars, extras, reviewing, manualTurn = false, flat = false;
+
+  function prepareRack(){
+    return ['Imaging tech','Dialysis RN','ICU RN',''].map(role => {
       const item = rig.cloneNode(true);
       item.classList.add('rack');
       item.hidden = true;
+      item.setAttribute('aria-hidden','true');
       $('.head b',item).textContent = role;
-      $$('.print > :not(.blank):not(.paper)',item).forEach(el=>el.remove());
-      if(i<4){
-        $('.paper',item).remove();
-        setState($('.badge',item),['Open','In review','Open','Open'][i],states[i===1 ? 2 : 0]);
-      } else {
-        $('.paper',item).classList.add('show');
-        setState($('.badge',item),'Shift covered',states[5]);
-      }
+      $$('.print > :not(.blank), .ticks, .flip, .fan, .exception',item).forEach(el=>el.remove());
+      const seal = $('.state svg',item).cloneNode(true);
+      seal.classList.add('seal');
+      setIcon(seal,'check');
+      $('.print',item).append(seal);
       scene.append(item);
       return item;
     });
   }
-  function populate() {
+  function photo(el,url){
+    if(el.getAttribute('src')!==url){
+      el.classList.add('missing');
+      el.src=url;
+    }
+    if(el.complete) el.classList.toggle('missing',!el.naturalWidth);
+  }
+  function populate(){
     const nurse = track==='rn';
-    scene.dataset.track = track;
     tracks.forEach(button=>button.setAttribute('aria-pressed',button.dataset.track===track));
-    portrait.src = 'assets/img/'+track+'.webp';
-    meeting.src = 'assets/img/meet-'+track+'.jpeg';
+    photo(portrait,'assets/img/'+track+'.webp');
+    photo(meeting,'assets/img/meet-'+track+'.webp');
     $('.head b',rig).textContent = nurse?'Med-surg RN':'OB/GYN';
-    setIcon($('.blank',rig),nurse?'vacancy':'physician');
+    [$('.blank',rig), ...forms].forEach(el=>setIcon(el,nurse?'vacancy':'physician'));
     $('strong',dates).textContent = nurse?'18 to 21':'60 to 90';
     $('b',dates).textContent = nurse?'business days':'days';
     $('span',dates).textContent = nurse?'':'Sometimes up to 120';
-    $('b',audit).textContent = nurse?'Timecard review':'Contract review';
+    $('b',exception).textContent=nurse?'Review overtime':'Review travel';
+    $('b',audit).textContent = nurse?'Timecard review':'Invoice review';
     const rows = nurse?['Contract rate','Shift differential','Overtime']:['Contract rate','Other expenses','Travel'];
     $$('span',audit).forEach((span,i)=>span.textContent=rows[i]);
     $('.head b',extras[3]).textContent = nurse?'OB/GYN':'Med-surg RN';
     setIcon($('.blank',extras[3]),nurse?'physician':'vacancy');
-    setIcon($('.blank',extras[1]),'physician');
-    $('.portrait',extras[4]).src = nurse?'assets/img/ob.webp':'assets/img/rn.webp';
-    $('.head b',extras[4]).textContent = nurse?'OB/GYN':'Med-surg RN';
     chapter = -1;
   }
-  function enter(index) {
+  function enter(index){
     chapter = index;
-    const [headline, line, status] = cuts[track][index];
-    const [a,b] = headline.split('|');
-    $('h1').replaceChildren(a,document.createElement('br'),b);
-    $('h1').classList.toggle('long',Math.max(a.length,b.length)>16);
+    const [line, status] = cuts[track][index];
+    const title = $$('#'+track+' dt')[index];
+    $('h1').replaceChildren(...title.cloneNode(true).childNodes);
+    $('h1').classList.toggle('long',[1,6].includes(index)||(index===2&&track==='ob'));
     $('.caption p').textContent = line;
     setState(badge,status,states[index]);
-    buttons.forEach((el,i)=>{
-      if(i===index) el.setAttribute('aria-current','step');
-      else el.removeAttribute('aria-current');
-      bars[i].style.transform = 'scaleX('+(i<index?1:0)+')';
-    });
-    chooser.value = String(index);
+    reviewing=false;
+    bars.forEach((el,i)=>el.classList.toggle('punched',i<=index));
+    chooser.value=String(index);
     [route,rates,sheet,scanner,dates,meeting,audit].forEach(node=>node.classList.remove('show'));
     if(index===1) (track==='rn'?route:rates).classList.add('show');
     if([2,3,7].includes(index)) sheet.classList.add('show');
+    exception.hidden=index!==7;
     if(index===4) dates.classList.add('show');
     if(index===5) meeting.classList.add('show');
     if(index===6) audit.classList.add('show');
-    extras.forEach((item,k)=>item.hidden=index!==7 || k===4);
-    if(index!==0) carry = false;
+    extras.forEach((item,k)=>{
+      item.hidden=index!==7&&index!==0;
+      if(!item.hidden){
+        const covered = index===7&&k!==3;
+        setState($('.badge',item),covered?'Covered':'Open',states[covered?5:0]);
+      }
+    });
     rig.classList.toggle('landscape',index===5);
+    flip.setAttribute('aria-label',index===7?'Return to the open badge':'Turn badge to the next step');
     portrait.style.transform = sheet.style.transform = '';
+    fan.hidden=true;
   }
 
-  // Pendulum about the strap anchor. An initial fall catches at the buckle.
-  function hang(node,x,y,angle,scale=1) {
-    node.style.transform = 'translate('+x+'%,'+y+'%) rotate('+angle+'deg) scale('+scale+')';
+  // The strap pivots above the card. Compensate for scale to keep its center in place.
+  function hang(node,x,y,angle,scale=1){
+    node.style.transform = 'translate('+x+'%,'+(y+(1-scale)*89)+'%) rotate('+angle+'deg) scale('+scale+')';
   }
-  const marker = $('.gauge span'), checks = $$('.audit div');
-  const routeArrows = $('svg',route), routeEnd = $('span',route);
-  const rack = [[-82,20,-3,.44],[82,20,3,.44],[-55,-36,2,.40],[55,-36,-2,.40]];
-  // Each extra ID scales about its own center, then hangs from its top.
-  function arrange(item,[x,y,angle,size],lift=0){
-    hang(item,x,y-lift+(1-size)*89,angle,size);
-  }
-  function draw() {
-    let i = start.findLastIndex(time=>time<=elapsed);
-    i = Math.min(labels.length-1,i);
-    if(i!==chapter) enter(i);
-    const t = elapsed-start[i], span = start[i+1]-start[i], still = held || reduced.matches;
-    const u = still ? span : t;
-    bars[i].style.transform = 'scaleX('+clamp(u/span)+')';
-    const angle = [5,-3,-5,-2,4,-3,3,0][i];
-    let twist = 0, swing = angle, y = 0;
-    if(i===0 && carry){
-      // Take the next vacancy straight from the rack, keeping the old hire in place.
-      const r = smooth(u/.78);
-      extras.forEach((item,k)=>{
-        item.hidden = k===3 || r===1;
-        if(item.hidden) return;
-        const away = 155*smooth((u-k*.024)/.57);
-        if(k===4) hang(item,0,33-away,0,.64);
-        else arrange(item,rack[k],away);
-      });
-      if(r<1){
-        const [x,dy,angle,size]=rack[3];
-        arrange(rig,[x*(1-r),dy*(1-r),angle+(5-angle)*r,size+(1-size)*r]);
-        swivel.style.transform='';
-        return;
-      }
-      carry=false;
+  const rack = [[-70,-32,0],[70,-32,0],[-70,27,0],[70,27,0]];
+  function stageRack(opening,u){
+    const pick = smooth((u-.065)/.735);
+    const r = opening ? 1-pick : smooth(u/.64);
+    const swing = opening ? -5*pick - 3*Math.sin(Math.PI*pick) : 3*(1-r);
+    hang(rig,0,opening?0:-5*r,swing,1-.31*r);
+    // Draw the pending review tab out from behind the green strip as the ID seats.
+    if(!opening){
+      const reveal=smooth((u-.23)/.31);
+      exception.style.visibility=reveal?'visible':'hidden';
+      exception.style.transform='translateY('+(-126*(1-reveal))+'%)';
     }
-    if(i===0 && !still){
-      const fall = clamp(t/.39);
-      y = -13*(1-fall*fall);
-      swing = t<.39 ? -14+14*fall*fall : 5+Math.exp(-4.2*(t-.39))*(-5*Math.cos(8*(t-.39))+6*Math.sin(8*(t-.39)));
-      twist = 38*(1-out(t/.67));
-    }
-    if(i>0 && !still) swing += ([5,-3,-5,-2,4,-3,3][i-1]-angle)*(1-out(t/.76));
-    // Turn about the clip. The content changes at the edge, never through a face.
-    const turnIn = [1,4,5,6,7].includes(i), turnOut = [0,3,4,5,6].includes(i);
-    if(turnIn && !still && t<.32) twist = -89.8*(1-out(t/.32));
-    if(turnOut && !still && span-t<.22) twist = 89.8*Math.pow(1-(span-t)/.22,2);
-    swivel.style.transform = twist ? 'perspective(1500cqw) rotateY('+twist+'deg)' : '';
-    // Printed photograph advances under a fixed aperture.
-    if(i===2){
-      const print = smooth(u/.60);
-      sheet.style.transform = 'translateY('+(print-1)*100+'%)';
-      portrait.style.transform = 'translateY('+(1-print)*100+'%)';
-      scanner.classList.toggle('show',print<1);
-      scanner.style.transform = 'translateY('+print*6500+'%)';
-    }
-    if(i===1 && track==='rn'){
-      const r = out((u-.12)/.5);
-      routeArrows.style.transform='scaleY('+r+')';
-      routeEnd.style.opacity=out((u-.34)/.38);
-    }
-    if(i===1 && track==='ob') marker.style.transform = 'translateX('+(-25*(1-out((u-.2)/.9)))+'%)';
-    if(i===6) checks.forEach((el,k)=>{
-      const f = out((u-.18-k*.32)/.32);
-      el.style.transform = 'translateY('+20*(1-f)+'%)';
-      el.style.opacity = f;
+    rack.forEach(([x,y,angle],k)=>{
+      // On return the longer straps descend first, behind the upper pair.
+      const f=opening ? 1-smooth((u-.18-.04*k)/.49) : smooth((u-.08-.046*[2,3,0,1][k])/.52);
+      const item=extras[k];
+      item.hidden=f===0;
+      if(!item.hidden) hang(item,x,y-145*(1-f)+2*Math.sin(Math.PI*f),angle,.455);
     });
-    if(i!==7){
-      hang(rig,0,y,swing);
-    } else {
-      // The first badge stays. The others arrive on their own straps.
-      const r = smooth(u/.73);
-      hang(rig,0,r*33,swing,1-.36*r);
-      rack.forEach((pose,k)=>{
-        const f = clamp((u-.10-.115*k)/.55);
-        const bounce = Math.sin(Math.PI*f);
-        arrange(extras[k],pose,128*(1-smooth(f*f)) - 2*bounce);
-      });
+  }
+  function proposal(index,u){
+    const amount = index===2 ? 1 : 1-smooth(u/.32);
+    fan.hidden = !amount;
+    if(amount) forms.forEach((el,k)=>{
+      const dir=k?1:-1;
+      const f=index===2?out((u-.04-k*.09)/.48):amount;
+      el.style.transform='translate('+(dir*50*f)+'%,'+((1-f)*11)+'%) rotate('+(dir*16*f)+'deg)';
+    });
+    if(index===2){
+      const print = smooth(u/.56);
+      sheet.style.transform='translateY('+(print-1)*100+'%)';
+      portrait.style.transform='translateY('+(1-print)*100+'%)';
+      scanner.classList.toggle('show',print<1&&!portrait.classList.contains('missing'));
+      scanner.style.transform='translateY('+print*6500+'%)';
     }
   }
-  function transport() {
-    const end = elapsed>=duration;
-    const active = playing && !suspended;
-    toggle.setAttribute('aria-label',end?'Replay story':active?'Pause story':'Play story');
+  const angles = [-5,3,0,-4,4,-3,3,0];
+  const turns = [1,4,5,6,7];
+  function draw(){
+    const i = Math.min(labels.length-1,start.findLastIndex(time=>time<=elapsed));
+    if(i!==chapter){
+      if(chapter!==-1)manualTurn=false;
+      flat=false;
+      enter(i);
+    }
+    const t=elapsed-start[i], span=start[i+1]-start[i], still=held||reduced.matches;
+    const u=still?span:t;
+    let twist=0;
+    // A pause at a turn presents the face. Resuming keeps that face until the next cut.
+    const exiting = turns.includes(i+1)&&span-t<.19;
+    const entering = (manualTurn||turns.includes(i))&&t<.27;
+    if(!playing&&(exiting||entering))flat=true;
+    if(!exiting&&!entering)flat=false;
+    if(playing&&!still&&!flat){
+      if(entering)twist=-89.8*(1-out(t/.27));
+      if(exiting)twist=89.8*Math.pow(1-(span-t)/.19,2);
+    }
+    swivel.style.transform=twist?'perspective(1500cqw) rotateY('+twist+'deg)':'';
+    if(i===0||i===7) stageRack(i===0,u);
+    else hang(rig,0,0,angles[i]+(angles[i-1]-angles[i])*(1-out(u/.58)));
+    if(i===0){
+      const active=!still&&u>=.80;
+      if(active!==reviewing){
+        reviewing=active;
+        setState(badge,active?'In review':cuts[track][0][1],states[active?2:0]);
+      }
+    }
+    if(i===1&&track==='rn'){
+      routeArrows.style.transform='scaleY('+out((u-.08)/.38)+')';
+      routeEnd.style.opacity=out((u-.23)/.3);
+    }
+    if(i===1&&track==='ob')marker.style.transform='translateX('+(-25*(1-out((u-.1)/.49)))+'%)';
+    if(i===2||i===3)proposal(i,u);
+    if(i===6)checks.forEach((el,k)=>{
+      const f=out((u-.10-k*.30)/.24);
+      el.style.transform='translateY('+28*(1-f)+'%)';
+      el.style.opacity=f;
+    });
+  }
+  function transport(){
+    const end=elapsed>=duration;
+    const active=playing&&!suspended;
+    const verb=end?'Replay':active?'Pause':'Play';
+    toggle.setAttribute('aria-label',verb+' story');
+    $('span',toggle).textContent=verb;
     setIcon(toggle,end?'again':active?'pause':'play');
   }
-  function sync() {
+  function sync(){
     cancelAnimationFrame(raf);
-    lastTick = undefined;
+    lastTick=undefined;
     transport();
-    if(!failed && playing && !suspended && visible && !document.hidden && !reduced.matches)
+    if(!failed&&playing&&!suspended&&visible&&!document.hidden&&!reduced.matches)
       raf=requestAnimationFrame(tick);
   }
-  function tick(now) {
-    try {
-      if(lastTick!==undefined) elapsed += (now-lastTick)/1000;
-      lastTick = now;
+  function tick(now){
+    try{
+      if(lastTick!==undefined)elapsed=Math.min(duration,Math.round((elapsed+(now-lastTick)/1000)*1e9)/1e9);
+      lastTick=now;
       if(elapsed>=duration){
-        if(automatic){
-          carry = true;
-          track = track==='rn'?'ob':'rn';
-          elapsed -= duration;
-          populate();
-        } else {
-          elapsed = duration;
-          playing = false;
-          transport();
-        }
+        playing=false;
+        transport();
       }
       draw();
-      if(playing) raf = requestAnimationFrame(tick);
-    } catch (error) { restore(error); }
+      if(playing)raf=requestAnimationFrame(tick);
+    }catch(error){restore(error)}
   }
-  function jump(index) {
-    playing = false;
-    automatic = false;
-    held = true;
-    carry = false;
+  function jump(index,turn=false){
+    // Scrubbing selects a complete still. Turning the real badge lets playback continue.
+    playing=turn&&playing;
+    held=!playing;
+    manualTurn=turn&&playing;
+    elapsed=start[index];
     chapter=-1;
-    elapsed = start[index];
-    draw();sync();
-    announce();
+    draw();sync();announce();
   }
-  function select(name) {
-    carry = false;
-    track = name;
-    automatic = false;
-    elapsed = 0;
-    held = !playing;
-    populate();draw();sync();
-    announce();
+  function select(name){
+    playing=!reduced.matches&&(playing||elapsed===duration);
+    track=name;
+    elapsed=0;
+    held=!playing;
+    manualTurn=false;
+    populate();draw();sync();announce();
   }
   function announce(){
-    const [title,line] = cuts[track][chapter];
-    const timing = chapter===4 ? (track==='rn'?' 18 to 21 business days.':' 60 to 90 days, sometimes up to 120.') : '';
-    $('[role=status]').textContent = title.replace('|',' ')+' '+line+timing;
+    const timing=chapter===7?' '+exception.textContent+'.':chapter===4?(track==='rn'?' 18 to 21 business days.':' 60 to 90 days, sometimes up to 120.'):'';
+    $('[role=status]').textContent=$('h1').textContent+' '+cuts[track][chapter][0]+timing;
   }
-  function motionChanged() {
-    playing=false;
-    held=true;
-    elapsed=start[chapter];
-    carry=false;
-    chapter=-1;
-    toggle.hidden = reduced.matches;
-    draw();sync();
+  function motionChanged(){
+    toggle.hidden=reduced.matches;
+    jump(chapter);
   }
-  function restore(error) {
+  function restore(error){
     failed=true;
     cancelAnimationFrame(raf);
     document.body.classList.remove('ready');
-    if(reader.open) reader.close();
+    if(reader.open)reader.close();
     fallback.append(transcript);
     fallback.hidden=false;
     scene.replaceChildren(initial);
     $('.caption').replaceChildren(...opening.childNodes);
     console.error(error);
   }
-  const initial = rig.cloneNode(true), opening = $('.caption').cloneNode(true);
-  try {
-    // Default HTML is also the complete, script-free reader.
-    if(!reader.showModal || !window.IntersectionObserver || !Array.prototype.findLastIndex) return;
-    buttons = labels.map((label,i)=>{
+  const initial=rig.cloneNode(true), opening=$('.caption').cloneNode(true);
+  try{
+    if(!reader.showModal||!window.IntersectionObserver||!Array.prototype.findLastIndex)return;
+    for(const image of [meeting,portrait]){
+      image.addEventListener('error',()=>image.classList.add('missing'));
+      image.addEventListener('load',()=>image.classList.remove('missing'));
+    }
+    bars=labels.map((label,i)=>{
       chooser.add(new Option(label,String(i)));
-      const button=document.createElement('button');
-      button.innerHTML='<b><i></i></b><span>'+label+'</span>';
-      button.setAttribute('aria-label',label);
-      button.title = label;
-      button.addEventListener('click',()=>jump(i));
-      navigation.append(button);
-      return button;
+      return $('.ticks').appendChild(document.createElement('i'));
     });
-    bars=buttons.map(el=>$('i',el));
     extras=prepareRack();
     populate();draw();
-    for(const file of ['rn.webp','ob.webp','meet-rn.jpeg','meet-ob.jpeg']){
-      const img=new Image();
-      img.src='assets/img/'+file;
-      preload.push(img);
-    }
     tracks.forEach(button=>button.addEventListener('click',()=>select(button.dataset.track)));
-    const resize = () => {
-      navigation.inert = small.matches;
-      // Keep the keyboard order identical to the visual order.
-      const actions = $('.actions');
-      const parent = small.matches ? $('.stage') : $('.copy');
-      if(actions.parentNode!==parent) parent.append(actions);
-    };
-    resize();
-    small.addEventListener('change',resize);
     $('.prev').addEventListener('click',()=>jump((chapter+7)%8));
     $('.next').addEventListener('click',()=>jump((chapter+1)%8));
     chooser.addEventListener('change',()=>jump(Number(chooser.value)));
-    navigation.addEventListener('keydown',e=>{
-      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    flip.addEventListener('click',()=>jump((chapter+1)%8,true));
+    const keys=e=>{
+      if(e.target===chooser||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
       e.preventDefault();
-      const here = buttons.indexOf(e.target);
-      const next = {Home:0,End:7,ArrowLeft:Math.max(0,here-1),ArrowRight:Math.min(7,here+1)}[e.key];
-      buttons[next].focus();
-      jump(next);
-    });
-    toggle.hidden = reduced.matches;
+      jump({Home:0,End:7,ArrowLeft:Math.max(0,chapter-1),ArrowRight:Math.min(7,chapter+1)}[e.key]);
+    };
+    flip.addEventListener('keydown',keys);
+    $('.transport').addEventListener('keydown',keys);
+    toggle.hidden=reduced.matches;
     toggle.addEventListener('click',()=>{
-      if(elapsed>=duration){elapsed=0;automatic=false}
+      if(elapsed===duration){
+        select(track);
+        return;
+      }
       playing=!playing;
-      if(playing) held=false;
+      if(!playing&&turns.includes(chapter)&&elapsed-start[chapter]<.27)held=true;
+      if(playing&&held){
+        // Skip the incoming animation of a manually selected still.
+        elapsed=start[chapter]+[0.79,.63,.68,.62,.62,.62,1,.8][chapter];
+        held=false;
+        manualTurn=false;
+      }
       draw();sync();
-      if(!playing) announce();
+      if(!playing)announce();
     });
     const close=$('.dialog-bar button');
     $('.read').addEventListener('click',()=>{
@@ -331,30 +318,38 @@
       sync();
       reader.showModal();
       const region=$('.reader');
-      region.scrollTop = 0;
-      if(small.matches && track==='ob'){
-        region.scrollTop = $('#ob').getBoundingClientRect().top-region.getBoundingClientRect().top;
+      region.scrollTop=0;
+      if(matchMedia('(max-width:800px)').matches&&track==='ob'){
+        region.scrollTop=$('#ob').getBoundingClientRect().top-region.getBoundingClientRect().top;
       }
       close.focus();
     });
     close.addEventListener('click',()=>reader.close());
-    reader.addEventListener('click',e=>{if(e.target===reader) reader.close()});
+    reader.addEventListener('click',e=>{if(e.target===reader)reader.close()});
     reader.addEventListener('close',()=>{suspended=false;sync()});
     const menu=$('.mobile');
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&menu.open){menu.open=false;$('summary',menu).focus()}
     });
-    document.addEventListener('click',e=>{if(!e.target.closest('.mobile summary')) menu.open=false});
-    menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget)) menu.open=false});
+    document.addEventListener('click',e=>{if(!e.target.closest('.mobile summary'))menu.open=false});
+    menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget))menu.open=false});
     reduced.addEventListener('change',motionChanged);
     document.addEventListener('visibilitychange',sync);
     new IntersectionObserver(([entry])=>{
-      visible = entry.isIntersecting && entry.intersectionRatio>=.18;
+      visible=entry.isIntersecting&&entry.intersectionRatio>=.18;
       sync();
     },{threshold:[0,.18]}).observe(scene);
+    // Keep sequential keyboard navigation in the same order as the layout.
+    const narrow=matchMedia('(max-width:800px)');
+    const order=()=>{
+      if(narrow.matches)$('.transport').after($('.actions'));
+      else $('.transport').before($('.actions'));
+    };
+    narrow.addEventListener('change',order);
+    order();
     $('.reader').append(transcript);
     fallback.hidden=true;
     document.body.classList.add('ready');
     sync();
-  } catch(error){restore(error)}
+  }catch(error){restore(error)}
 })();
