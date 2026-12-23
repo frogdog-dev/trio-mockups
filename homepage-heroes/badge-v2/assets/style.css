@@ -273,6 +273,7 @@ body:has(dialog[open]){overflow:hidden}
 .discovery svg{width:7.4cqw;height:7.4cqw}
 .audit{gap:2cqw}
 .audit b{font-size:7.4cqw!important}
+.audit p{font-size:5.6cqw;font-weight:750;letter-spacing:-.03em;line-height:1.1;margin-top:.3cqw}
 .audit small{display:block;font-size:.82em;font-weight:650}
 .scores .same{background:#cfe8f3}.scores .same svg{color:var(--deep)}
 .audit div{width:88%;font-size:6.1cqw;padding:2cqw 3.5cqw;gap:3cqw}
@@ -360,7 +361,7 @@ body:has(dialog[open]){overflow:hidden}
  .badge[data-face="4"] .scores b,.badge[data-face="9"] .audit b{font-size:7.6cqw!important}
  .discovery{padding:0 3cqw!important}
  .discovery div{font-size:7.1cqw;padding:2.2cqw;gap:1.8cqw}
- .audit{gap:1.3cqw}
+ .audit{gap:1.3cqw}.audit p{display:none}
  .copy{padding:16px var(--edge) 20px}
  .caption{--size:clamp(29px,8.1vw,46px)}
  .caption h2{min-height:0;justify-content:flex-start}

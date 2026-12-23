@@ -93,6 +93,7 @@
     document.body.dataset.track = track;
     choices.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.track === track)));
     $('.actions .primary').textContent = DATA.cta[track];
+    $('.actions .primary').href = DATA.href[track];
     photo(portrait, 'assets/img/' + track + '.webp');
     photo(meeting, 'assets/img/meet-' + track + '.webp');
     $('.head b', rig).textContent = art.role;
@@ -108,7 +109,7 @@
     $('small', panel.dates).textContent = art.dates[0];
     $('strong', panel.dates).textContent = art.dates[1];
     $('b', panel.dates).textContent = art.dates[2];
-    panel.audit.innerHTML = '<b>' + art.audit[0] + '</b>' + rows([['check', art.audit[1]], ['check', art.audit[2]], ['flag', art.audit[3] + '<small>Reason attached</small>']]);
+    panel.audit.innerHTML = '<b>' + art.audit[0] + '</b>' + rows([['check', art.audit[1]], ['check', art.audit[2]], ['flag', art.audit[3] + '<small>Reason attached</small>']]) + '<p>$291K prevented so far</p>';
     wall.forEach((item, k) => {
       const role = art.wall[k][0];
       $('.head b', item).textContent = role;
